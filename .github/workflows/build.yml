@@ -71,6 +71,9 @@ jobs:
           name: airlampa-source-0.1.1
           path: dist
       - uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools'
+          log-accepted-android-sdk-licenses: 'false'
       - name: Restore permanent signing key
         env:
           AIRLAMPA_KEYSTORE_BASE64: ${{ secrets.AIRLAMPA_KEYSTORE_BASE64 }}
