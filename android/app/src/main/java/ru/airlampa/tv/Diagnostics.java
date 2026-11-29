@@ -7,6 +7,9 @@ import android.os.Build;
 import android.view.ViewGroup;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.webkit.WebResourceRequest;
+import android.webkit.WebResourceResponse;
+import java.util.Map;
 import android.widget.ScrollView;
 import android.widget.TextView;
 import java.net.URL;
@@ -30,10 +33,13 @@ final class Diagnostics {
     private boolean testing;
     private boolean closed;
     private String last;
+    private boolean bridgeReady;
+    private boolean jsBridgeReady;
+    private static final String APP_ORIGIN = "https://appassets.androidplatform.net";
     private static final String[] HOSTS = {
-        "nb557.github.io", "cors.nb557.workers.dev", "cors.fx666.workers.dev", "cors.nb557.deno.net", "jac.black"
+        "nb557.github.io", "cors.nb557.workers.dev", "cors.fx666.workers.dev", "cors.nb557.deno.net", "jac.black", "ru.jac.black"
     };
-    private static final String[] LABELS = {"PLUGIN", "PROXY1", "PROXY2", "PROXY3", "JACKETT"};
+    private static final String[] LABELS = {"PLUGIN", "PROXY1", "PROXY2", "PROXY3", "JACKETT", "JACKETT_ALT"};
     private static final Pattern SAFE = Pattern.compile("AIRLAMPA_DIAG\\|(XHR|FETCH|MEDIA|SCRIPT)\\|(HTTPS|HTTP|OTHER)\\|(PLUGIN|PROXY1|PROXY2|PROXY3|LOCAL|OTHER)\\|[A-Za-z0-9.:-]{1,253}\\|(HTTP_[0-9]{1,3}|ERROR|TIMEOUT|ABORT|CODE_[0-9]{1,2})");
 
     Diagnostics(Activity a) { activity = a; }
@@ -67,8 +73,39 @@ final class Diagnostics {
         });
     }
     void nativeStatus(int status) { add("NATIVE TORRSERVER HTTP " + status); }
-    void nativeReady(boolean ready) { add(ready ? "ANDROID BRIDGE READY" : "ANDROID BRIDGE UNAVAILABLE"); }
-    void httpError(Uri uri, int status) { add("WEB " + target(uri) + " HTTP " + status); }
+    void nativeReady(boolean ready) { bridgeReady=ready; add(ready ? "ANDROID BRIDGE READY" : "ANDROID BRIDGE UNAVAILABLE"); }
+    void jsReady() { jsBridgeReady=true; add("JS BRIDGE READY"); }
+    private static String header(Map<String,String> headers,String key) {
+        if(headers!=null) for(Map.Entry<String,String> e:headers.entrySet())
+            if(key.equalsIgnoreCase(e.getKey())) return e.getValue()==null?"":e.getValue();
+        return null;
+    }
+    private static String category(Uri u) {
+        String p=u.getPath();
+        if(p==null||p.isEmpty()||"/".equals(p))return "ROOT";
+        if("/search".equals(p)||"/search/".equals(p))return "SEARCH";
+        if(p.startsWith("/api/"))return "API";
+        if("/settings".equals(p))return "SETTINGS";
+        if("/echo".equals(p))return "ECHO";
+        if(p.startsWith("/stream/"))return "STREAM";
+        return "OTHER";
+    }
+    void httpError(WebResourceRequest request,WebResourceResponse response) {
+        Uri uri=request.getUrl();
+        String method=request.getMethod();
+        if(method==null||!method.matches("GET|HEAD|POST|OPTIONS|PUT|DELETE|PATCH"))method="OTHER";
+        Map<String,String> req=request.getRequestHeaders();
+        Map<String,String> res=response.getResponseHeaders();
+        String origin=header(req,"Origin"), allow=header(res,"Access-Control-Allow-Origin");
+        String cors=allow==null?"ABSENT":"*".equals(allow.trim())?"STAR":APP_ORIGIN.equals(allow.trim())?"APP":"OTHER";
+        String auth=header(res,"WWW-Authenticate")==null?"NO":"YES";
+        String requestAuth=header(req,"Authorization")==null?"NOT_SEEN":"SEEN";
+        // Only fixed categories; never log URLs, paths, query values, header values or bodies.
+        add("WEB "+target(uri)+" "+method+" "+category(uri)+" HTTP "+response.getStatusCode()
+            +" / ACAO "+cors+" / CHALLENGE "+auth
+            +" / ORIGIN "+(origin==null?"NOT_SEEN":APP_ORIGIN.equals(origin)?"APP":"OTHER")
+            +" / AUTH "+requestAuth);
+    }
     void webError(Uri uri, int code) {
         String reason;
         switch(code) {
@@ -110,7 +147,7 @@ final class Diagnostics {
         ScrollView scroll = new ScrollView(activity);
         scroll.setFocusable(true);
         scroll.addView(report, new ScrollView.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,ViewGroup.LayoutParams.WRAP_CONTENT));
-        dialog = new AlertDialog.Builder(activity).setTitle("AirLampa 0.2.0 — Диагностика")
+        dialog = new AlertDialog.Builder(activity).setTitle("AirLampa 0.2.1 — Диагностика")
             .setView(scroll).setPositiveButton("Закрыть",null)
             .setNeutralButton("Проверить сеть",null).setNegativeButton("Очистить",null).create();
         dialog.setOnDismissListener(d -> { report=null; dialog=null; });
@@ -125,8 +162,9 @@ final class Diagnostics {
         String version="unknown";
         if(Build.VERSION.SDK_INT>=26 && WebView.getCurrentWebViewPackage()!=null) version=WebView.getCurrentWebViewPackage().versionName;
         StringBuilder s = new StringBuilder("Android "+Build.VERSION.RELEASE+" / WebView "+version+"\n");
-        s.append("Проверка PROXY выполняется по корню сайта, HTTP 404 не означает сбой API.\n");
-        s.append("LOCAL MISSING — отсутствующий локальный ресурс или относительный запрос.\n");
+        s.append("Bridge: ").append(bridgeReady?"READY":"OFF").append(" / JS: ").append(jsBridgeReady?"READY":"NOT_SEEN").append('\n');
+        s.append("PROBE = HEAD корня (не проверка API). ACAO = CORS; CHALLENGE = WWW-Authenticate.\n");
+        s.append("NOT_SEEN — заголовок не виден в WebView, не доказательство отсутствия.\n");
         s.append("HTTP_0 / ERROR: причина не установлена. MEDIA CODE_4: источник/формат.\n");
         if (Build.VERSION.SDK_INT>=28) {
             android.net.ConnectivityManager cm=(android.net.ConnectivityManager)activity.getSystemService(android.content.Context.CONNECTIVITY_SERVICE);
@@ -168,7 +206,8 @@ final class Diagnostics {
                     c.setReadTimeout(5000);
                     c.setUseCaches(false);
                     c.setRequestMethod("HEAD");
-                    add("PROBE "+LABELS[i]+" ["+HOSTS[i]+"] "+(i==0?"SCRIPT":"ROOT")+" HTTP "+c.getResponseCode());
+                    int status=c.getResponseCode();
+                    add("PROBE "+LABELS[i]+" HEAD "+(i==0?"SCRIPT":"ROOT")+" HTTP "+status+" / CHALLENGE "+(c.getHeaderField("WWW-Authenticate")==null?"NO":"YES"));
                 } catch(UnknownHostException e) {add("PROBE "+LABELS[i]+" DNS");}
                   catch(SSLException e) {add("PROBE "+LABELS[i]+" TLS");}
                   catch(SocketTimeoutException e) {add("PROBE "+LABELS[i]+" TIMEOUT");}

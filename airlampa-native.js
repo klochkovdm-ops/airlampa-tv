@@ -22,7 +22,7 @@
     };
     window.AirLampaNative=Object.freeze({isLocal:isLocal});
     window.AndroidJS=Object.freeze({
-        appVersion:function(){return '0.2.0-9';},
+        appVersion:function(){return '0.2.1-10';},
         exit:function(){send('exit');},
         openPlayer:function(url){send('player',{url:url});},
         openYoutube:function(url){send('youtube',{url:url});},
@@ -43,4 +43,5 @@
         getResp:function(id){return replies.get(id)||'';},
         openTorrentLink:function(){if(window.Lampa && Lampa.Noty) Lampa.Noty.show('Используйте встроенный клиент TorrServer');}
     });
+    console.info('AIRLAMPA_JS_BRIDGE_READY');
 })();

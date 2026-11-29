@@ -99,7 +99,7 @@ public class MainActivity extends Activity {
                 handler.cancel();
             }
             @Override public void onReceivedHttpError(WebView v, WebResourceRequest r, WebResourceResponse e) {
-                diagnostics.httpError(r.getUrl(), e.getStatusCode());
+                diagnostics.httpError(r, e);
             }
         });
         web.setWebChromeClient(new WebChromeClient() {
@@ -107,6 +107,9 @@ public class MainActivity extends Activity {
                 if ("AIRLAMPA_UPDATE_OPEN".equals(m.message()) && m.sourceId()!=null
                     && m.sourceId().startsWith("https://" + HOST + "/assets/lampa/")) {
                     runOnUiThread(() -> updates.menu());
+                } else if ("AIRLAMPA_JS_BRIDGE_READY".equals(m.message()) && m.sourceId()!=null
+                    && m.sourceId().startsWith("https://" + HOST + "/assets/lampa/")) {
+                    diagnostics.jsReady();
                 } else diagnostics.console(m.message());
                 return true;
             }
