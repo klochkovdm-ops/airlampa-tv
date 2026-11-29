@@ -1,4 +1,4 @@
-# Lampa Android — 0.3.1
+# Lampa Android — 0.3.2
 
 Experimental independent Android TV APK (ru.airlampa.tv). Modified GPL-2.0 Lampa web core packaged inside the APK. Newly implemented shell uses Android System WebView with standard editable fields. Browser mode does not implement AndroidJS native APIs; external players, native network requests, HTTP-only services and some plugins may be incompatible. No video sources are preinstalled. TLS validation remains enabled. Device testing pending. Release builds require the same permanent signing key across versions. Do not install the earlier debug-signed test APK if you want in-place upgrades.
 
@@ -51,3 +51,6 @@ Visible Android app name is Lampa. Existing package, signing key, update asset f
 
 ### TV cleanup (0.3.1)
 The TV sidebar is removed from layout regardless of old menu preferences. The existing menu opens as a modal from the logo or the left navigation edge; no secondary section is lost. History uses the original protected menu action and supports both local and cloud history. The header hides the repeated section title when a tab is selected, while retaining titles for other screens. Shots/Shorts standalone plugin URLs are excluded from startup, manual addition, and common script loaders; known local entries are removed, bundled Shots startup is disabled, and menu/content-row registration guards suppress Shots UI from alternate plugin loaders. Arbitrary third-party code embedding Shots under unrelated names is not guaranteed to be disabled. No playback changes. Device testing pending.
+
+### Startup branding (0.3.2)
+Replaces the old upstream welcome.jpg startup background with the same locally packaged lamp image used in the current header and launcher, with Lampa text on a dark navy background. The static splash is present in the initial HTML, before the app initializes. Existing loading progress, startup sequence, package, and VLC are unchanged. The native WebView initial background matches the splash. Device rendering not yet verified.

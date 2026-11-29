@@ -28,6 +28,8 @@ jobs:
           python3 patch_performance.py lampa-source
           python3 patch_tv_design.py lampa-source
           python3 patch_tv_cleanup.py lampa-source
+          python3 patch_startup_brand.py lampa-source
+          node test_startup_brand.cjs lampa-source
           node test_tv_cleanup.cjs lampa-source
           node test_tv_design.cjs lampa-source
           node test_performance.cjs lampa-source
@@ -47,6 +49,8 @@ jobs:
           test -s build/github/lampa/app.min.js
           test -s build/github/lampa/index.html
           test -s build/github/lampa/css/app.css
+          grep -F 'lampa-startup-brand' build/github/lampa/index.html
+          test -s build/github/lampa/img/lampa-brand.jpg
           node --check build/github/lampa/app.min.js
           cp LICENSE build/github/lampa/LICENSE
       - name: Package corresponding patched source
@@ -55,12 +59,12 @@ jobs:
           tar --exclude=.git --exclude=node_modules --exclude=build --exclude=dest -czf dist/airlampa-source.tar.gz -C lampa-source .
       - uses: actions/upload-artifact@v4
         with:
-          name: airlampa-web-0.3.1
+          name: airlampa-web-0.3.2
           path: lampa-source/build/github/lampa/
           if-no-files-found: error
       - uses: actions/upload-artifact@v4
         with:
-          name: airlampa-source-0.3.1
+          name: airlampa-source-0.3.2
           path: dist/airlampa-source.tar.gz
           if-no-files-found: error
 
@@ -81,11 +85,11 @@ jobs:
           gradle-version: '8.9'
       - uses: actions/download-artifact@v4
         with:
-          name: airlampa-web-0.3.1
+          name: airlampa-web-0.3.2
           path: android/app/src/main/assets/lampa
       - uses: actions/download-artifact@v4
         with:
-          name: airlampa-source-0.3.1
+          name: airlampa-source-0.3.2
           path: dist
       - uses: android-actions/setup-android@v3
         with:
@@ -125,7 +129,7 @@ jobs:
           sha256sum dist/AirLampa.apk > dist/AirLampa.apk.sha256
       - uses: actions/upload-artifact@v4
         with:
-          name: airlampa-apk-0.3.1
+          name: airlampa-apk-0.3.2
           path: dist/AirLampa.apk
       - name: Remove temporary signing key
         if: always()
@@ -134,4 +138,4 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create v0.3.1 dist/AirLampa.apk dist/AirLampa.apk.sha256 dist/airlampa-source.tar.gz --target "$GITHUB_SHA" --title "Lampa 0.3.1" --notes "Full-width TV layout, History tab, no repeated section labels, Shots disabled. Existing playback and update identity retained. Device testing pending. Signed with permanent AirLampa release key." --latest
+          gh release create v0.3.2 dist/AirLampa.apk dist/AirLampa.apk.sha256 dist/airlampa-source.tar.gz --target "$GITHUB_SHA" --title "Lampa 0.3.2" --notes "Replace legacy startup logo with the Lampa brand, retain startup progress and existing playback. Device testing pending. Signed with permanent AirLampa release key." --latest

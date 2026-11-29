@@ -1,0 +1,11 @@
+const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
+const read=p=>fs.readFileSync(path.join(process.argv[2],p),'utf8');
+const html=read('index/github/index.html'),css=read('src/sass/components/welcome.scss');
+assert.ok(html.includes('class="lampa-startup-brand"'));
+assert.ok(html.includes('<span>Lampa</span>'));
+assert.ok(html.includes('src="./img/lampa-brand.jpg"'));
+assert.ok(!css.includes('welcome.jpg'));
+assert.ok(css.includes('background: #071528'));
+assert.ok(fs.statSync(path.join(process.argv[2],'public/img/lampa-brand.jpg')).size>1000);
+assert.ok(read('src/interaction/loading_progress.js').includes('lp-status'));
+console.log('Startup brand checks passed');
