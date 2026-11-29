@@ -179,33 +179,12 @@ public class MainActivity extends Activity {
         }
         LocalSelection selected=localSelection(media);
         if(selected!=null){
-            new AlertDialog.Builder(this).setTitle("Воспроизведение торрента")
-                .setMessage("Через TorrServe — сервер сам подготовит выбранный файл и запустит настроенный плеер. VLC — прямая передача ссылки.")
-                .setPositiveButton("Через TorrServe",(d,w)->openViaTorrServe(selected,media))
-                .setNeutralButton("VLC напрямую",(d,w)->launchVlc(media))
-                .setNegativeButton("Отмена",null).show();
+            diagnostics.vlcEvent("LOCAL DIRECT");
+            launchVlc(media);
         }else{
             new AlertDialog.Builder(this).setTitle("Открыть в VLC?")
                 .setMessage("Источник: "+media.getHost())
                 .setPositiveButton("Открыть",(d,w)->launchVlc(media))
-                .setNegativeButton("Отмена",null).show();
-        }
-    }
-
-    private void openViaTorrServe(LocalSelection selected,Uri media){
-        // Only pass an existing local selection, not an arbitrary remote link.
-        Intent intent=new Intent(Intent.ACTION_VIEW);
-        intent.setClassName("ru.yourok.torrserve","ru.yourok.torrserve.ui.activities.play.PlayActivity");
-        intent.putExtra("hash",selected.hash);
-        intent.putExtra("fileIndex",selected.index);
-        intent.putExtra("action","play");
-        try{
-            startActivity(intent);
-            diagnostics.vlcEvent("TORRSERVE DELEGATED");
-        }catch(RuntimeException e){
-            diagnostics.vlcEvent("TORRSERVE ACTIVITY UNAVAILABLE");
-            new AlertDialog.Builder(this).setMessage("Установленный TorrServe не принимает команду запуска.")
-                .setPositiveButton("VLC напрямую",(d,w)->launchVlc(media))
                 .setNegativeButton("Отмена",null).show();
         }
     }
