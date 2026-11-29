@@ -27,12 +27,14 @@ public class MainActivity extends Activity {
     private static final String START = "https://" + HOST + "/assets/lampa/index.html";
     private WebView web;
     private Diagnostics diagnostics;
+    private UpdateManager updates;
     private View fullVideo;
     private WebChromeClient.CustomViewCallback fullCallback;
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
         diagnostics = new Diagnostics(this);
+        updates = new UpdateManager(this);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY);
         web = new WebView(this);
@@ -47,12 +49,18 @@ public class MainActivity extends Activity {
         s.setAllowContentAccess(false);
         s.setMediaPlaybackRequiresUserGesture(false);
         s.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
-        s.setUserAgentString(s.getUserAgentString() + " Android TV AirLampa/0.1.3");
+        s.setUserAgentString(s.getUserAgentString() + " Android TV AirLampa/" + updates.version());
         final WebViewAssetLoader loader = new WebViewAssetLoader.Builder()
             .addPathHandler("/assets/", new WebViewAssetLoader.AssetsPathHandler(this)).build();
         web.setWebViewClient(new WebViewClient() {
             @Override public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) {
-                return loader.shouldInterceptRequest(r.getUrl());
+                WebResourceResponse response = loader.shouldInterceptRequest(r.getUrl());
+                if (HOST.equals(r.getUrl().getHost()) && response == null) {
+                    diagnostics.localMiss(r.getUrl());
+                    return new WebResourceResponse("text/plain", "UTF-8", 404, "Not Found",
+                        java.util.Collections.emptyMap(), new java.io.ByteArrayInputStream(new byte[0]));
+                }
+                return response;
             }
             @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
                 if (!r.isForMainFrame()) return false;
@@ -81,7 +89,10 @@ public class MainActivity extends Activity {
         });
         web.setWebChromeClient(new WebChromeClient() {
             @Override public boolean onConsoleMessage(ConsoleMessage m) {
-                diagnostics.console(m.message());
+                if ("AIRLAMPA_UPDATE_OPEN".equals(m.message()) && m.sourceId()!=null
+                    && m.sourceId().startsWith("https://" + HOST + "/assets/lampa/")) {
+                    runOnUiThread(() -> updates.menu());
+                } else diagnostics.console(m.message());
                 return true;
             }
             @Override public void onShowCustomView(View v, CustomViewCallback callback) {
@@ -93,6 +104,7 @@ public class MainActivity extends Activity {
         setContentView(web);
         web.requestFocus();
         web.loadUrl(START);
+        web.postDelayed(() -> { if (updates != null) updates.startup(); }, 2500);
     }
 
     @Override public boolean onKeyDown(int keyCode, KeyEvent event) {
@@ -119,10 +131,11 @@ public class MainActivity extends Activity {
                 .setPositiveButton("Да", (d,w)->finish()).setNegativeButton("Нет",null).show();
         });
     }
-    @Override protected void onPause() { super.onPause(); if(web!=null) web.onPause(); }
-    @Override protected void onResume() { super.onResume(); if(web!=null) web.onResume(); }
+    @Override protected void onPause() { super.onPause(); if(updates!=null) updates.pause(); if(web!=null) web.onPause(); }
+    @Override protected void onResume() { super.onResume(); if(updates!=null) updates.resume(); if(web!=null) web.onResume(); }
     @Override protected void onDestroy() {
         if (diagnostics != null) diagnostics.close();
+        if (updates != null) { updates.close(); updates=null; }
         if (web != null) { web.stopLoading(); web.destroy(); web=null; }
         super.onDestroy();
     }

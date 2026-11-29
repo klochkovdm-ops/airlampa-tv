@@ -15,3 +15,7 @@ Settings → Interface → Блокировка рекламы is on by default.
 ## Local diagnostics
 
 Settings → Interface → Диагностика сети, or remote MENU. Reproduce a failure first, then open the screen. It keeps at most 60 recent sanitized events in memory; clearing or restarting removes them. Reports WebView HTTP and network errors, explicit console CORS/mixed-content warnings, fetch/XHR outcomes and HTML media error codes. Status 0 or a failed fetch alone is not proof of CORS. Optional HTTPS HEAD probes of fixed public endpoints test basic reachability only; no cookies, request credentials, full URLs, query parameters, bodies or stream links are collected. Unknown hosts are grouped as OTHER, not printed. No security policies or network routes are changed. No report is uploaded. Device testing pending.
+
+
+### Updates (0.1.4+)
+Open Settings → Interface → Обновления AirLampa. Startup checks are enabled by default; they can be disabled in the same dialog. Only stable releases from this repository are accepted. APK size, SHA-256, package name, version code and signing certificate are verified before launching the Android installer. Android may require permission to install unknown apps and always retains installation control. No repository credentials are embedded. DNS and proxy root probes are diagnostic only; TLS and mixed-content security remain enabled.

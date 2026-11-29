@@ -5,15 +5,16 @@
         try{
             var u=new URL(typeof value==='string'?value:(value&&value.url)||'',document.baseURI);
             var scheme=u.protocol==='https:'?'HTTPS':u.protocol==='http:'?'HTTP':'OTHER';
-            return scheme+'|'+(Object.prototype.hasOwnProperty.call(hosts,u.hostname)?hosts[u.hostname]:'OTHER');
-        }catch(e){return 'OTHER|OTHER';}
+            var host=/^[a-zA-Z0-9.:-]{1,253}$/.test(u.hostname)?u.hostname:'unknown';
+            return scheme+'|'+(Object.prototype.hasOwnProperty.call(hosts,u.hostname)?hosts[u.hostname]:'OTHER')+'|'+host;
+        }catch(e){return 'OTHER|OTHER|unknown';}
     }
     function emit(kind,where,result){
         try{console.info('AIRLAMPA_DIAG|'+kind+'|'+where+'|'+result);}catch(e){}
     }
     function outcome(kind,where,status){
         if(typeof status!=='number'||!Number.isInteger(status)||status<0||status>999)return;
-        if(status===0||status>=400||/\|(?:PLUGIN|PROXY[123])$/.test(where))emit(kind,where,'HTTP_'+status);
+        if(status===0||status>=400||/\|(?:PLUGIN|PROXY[123])\|/.test(where))emit(kind,where,'HTTP_'+status);
     }
     if(window.XMLHttpRequest){
         var x=XMLHttpRequest.prototype,open=x.open,send=x.send,meta=new WeakMap();
@@ -22,7 +23,7 @@
             meta.set(this,target(url));return result;
         };
         x.send=function(){
-            var req=this,where=meta.get(req)||'OTHER|OTHER',done=false;
+            var req=this,where=meta.get(req)||'OTHER|OTHER|unknown',done=false;
             var types=['load','error','timeout','abort'];
             function finish(e){
                 if(done)return;done=true;

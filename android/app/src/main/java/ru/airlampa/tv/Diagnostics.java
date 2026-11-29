@@ -34,7 +34,7 @@ final class Diagnostics {
         "nb557.github.io", "cors.nb557.workers.dev", "cors.fx666.workers.dev", "cors.nb557.deno.net"
     };
     private static final String[] LABELS = {"PLUGIN", "PROXY1", "PROXY2", "PROXY3"};
-    private static final Pattern SAFE = Pattern.compile("AIRLAMPA_DIAG\\|(XHR|FETCH|MEDIA|SCRIPT)\\|(HTTPS|HTTP|OTHER)\\|(PLUGIN|PROXY1|PROXY2|PROXY3|LOCAL|OTHER)\\|(HTTP_[0-9]{1,3}|ERROR|TIMEOUT|ABORT|CODE_[0-9]{1,2})");
+    private static final Pattern SAFE = Pattern.compile("AIRLAMPA_DIAG\\|(XHR|FETCH|MEDIA|SCRIPT)\\|(HTTPS|HTTP|OTHER)\\|(PLUGIN|PROXY1|PROXY2|PROXY3|LOCAL|OTHER)\\|[A-Za-z0-9.:-]{1,253}\\|(HTTP_[0-9]{1,3}|ERROR|TIMEOUT|ABORT|CODE_[0-9]{1,2})");
 
     Diagnostics(Activity a) { activity = a; }
 
@@ -43,11 +43,20 @@ final class Diagnostics {
         String scheme = "https".equalsIgnoreCase(uri.getScheme()) ? "HTTPS" :
                 "http".equalsIgnoreCase(uri.getScheme()) ? "HTTP" : "OTHER";
         String host = uri.getHost();
-        for (int i=0;i<HOSTS.length;i++) if (HOSTS[i].equalsIgnoreCase(host)) return scheme+" "+LABELS[i];
-        if ("appassets.androidplatform.net".equalsIgnoreCase(host)) return scheme+" LOCAL";
-        return scheme+" OTHER";
+        for (int i=0;i<HOSTS.length;i++) if (HOSTS[i].equalsIgnoreCase(host)) return scheme+" "+LABELS[i]+" ["+HOSTS[i]+"]";
+        if ("appassets.androidplatform.net".equalsIgnoreCase(host)) return scheme+" LOCAL [appassets.androidplatform.net]";
+        return scheme+" OTHER ["+safeHost(host)+"]";
     }
 
+    private static String safeHost(String host) {
+        return host!=null && host.matches("[A-Za-z0-9.:-]{1,253}") ? host : "unknown";
+    }
+    void localMiss(Uri uri) {
+        // Never retain query strings, fragments or arbitrary resource paths.
+        String path=uri.getPath();
+        String kind=path!=null && path.startsWith("/assets/") ? "ASSET" : "RELATIVE_REQUEST";
+        add("WEB LOCAL MISSING "+kind);
+    }
     private void add(String event) {
         activity.runOnUiThread(() -> {
             if (closed || event.equals(last)) return;
@@ -97,7 +106,7 @@ final class Diagnostics {
         ScrollView scroll = new ScrollView(activity);
         scroll.setFocusable(true);
         scroll.addView(report, new ScrollView.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,ViewGroup.LayoutParams.WRAP_CONTENT));
-        dialog = new AlertDialog.Builder(activity).setTitle("AirLampa 0.1.3 — Диагностика")
+        dialog = new AlertDialog.Builder(activity).setTitle("AirLampa 0.1.4 — Диагностика")
             .setView(scroll).setPositiveButton("Закрыть",null)
             .setNeutralButton("Проверить сеть",null).setNegativeButton("Очистить",null).create();
         dialog.setOnDismissListener(d -> { report=null; dialog=null; });
@@ -112,8 +121,14 @@ final class Diagnostics {
         String version="unknown";
         if(Build.VERSION.SDK_INT>=26 && WebView.getCurrentWebViewPackage()!=null) version=WebView.getCurrentWebViewPackage().versionName;
         StringBuilder s = new StringBuilder("Android "+Build.VERSION.RELEASE+" / WebView "+version+"\n");
-        s.append("PLUGIN — nb557.github.io; PROXY1/2/3 — серверы плагина; OTHER — остальные.\n");
+        s.append("Проверка PROXY выполняется по корню сайта, HTTP 404 не означает сбой API.\n");
+        s.append("LOCAL MISSING — отсутствующий локальный ресурс или относительный запрос.\n");
         s.append("HTTP_0 / ERROR: причина не установлена. MEDIA CODE_4: источник/формат.\n");
+        if (Build.VERSION.SDK_INT>=28) {
+            android.net.ConnectivityManager cm=(android.net.ConnectivityManager)activity.getSystemService(android.content.Context.CONNECTIVITY_SERVICE);
+            android.net.LinkProperties lp=cm==null?null:cm.getLinkProperties(cm.getActiveNetwork());
+            if(lp!=null) s.append("Private DNS: ").append(lp.isPrivateDnsActive()?"ON":"OFF").append(" / DNS servers: ").append(lp.getDnsServers().size()).append('\n');
+        }
         if(testing) s.append("Проверка сети выполняется…\n");
         if(events.isEmpty()) s.append("Пока нет событий. Повторите ошибку воспроизведения и откройте этот экран.\n");
         else {
@@ -137,7 +152,7 @@ final class Diagnostics {
                     c.setReadTimeout(5000);
                     c.setUseCaches(false);
                     c.setRequestMethod("HEAD");
-                    add("PROBE "+LABELS[i]+" HTTP "+c.getResponseCode());
+                    add("PROBE "+LABELS[i]+" ["+HOSTS[i]+"] "+(i==0?"SCRIPT":"ROOT")+" HTTP "+c.getResponseCode());
                 } catch(UnknownHostException e) {add("PROBE "+LABELS[i]+" DNS");}
                   catch(SSLException e) {add("PROBE "+LABELS[i]+" TLS");}
                   catch(SocketTimeoutException e) {add("PROBE "+LABELS[i]+" TIMEOUT");}

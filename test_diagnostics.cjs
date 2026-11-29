@@ -15,7 +15,7 @@ vm.runInContext(fs.readFileSync('airlampa-diagnostics.js','utf8'),ctx);
 const x=new XHR();x.open('GET','https://cors.nb557.workers.dev/private?token=SUPERSECRET');x.send();
 await ctx.fetch('https://password.example/private?secret=SECRET');
 handlers.error({target:{tagName:'VIDEO',currentSrc:'http://user:pass@other.example/path?token=SECRET',error:{code:4}}});
-assert.deepEqual(messages,['AIRLAMPA_DIAG|XHR|HTTPS|PROXY1|HTTP_403','AIRLAMPA_DIAG|FETCH|HTTPS|OTHER|HTTP_401','AIRLAMPA_DIAG|MEDIA|HTTP|OTHER|CODE_4']);
+assert.deepEqual(messages,['AIRLAMPA_DIAG|XHR|HTTPS|PROXY1|cors.nb557.workers.dev|HTTP_403','AIRLAMPA_DIAG|FETCH|HTTPS|OTHER|password.example|HTTP_401','AIRLAMPA_DIAG|MEDIA|HTTP|OTHER|other.example|CODE_4']);
 assert.ok(!messages.join(' ').includes('SECRET'));
 console.log('Diagnostic hooks and privacy tests passed');
 })().catch(e=>{console.error(e);process.exitCode=1});
