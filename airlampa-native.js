@@ -22,7 +22,7 @@
     };
     window.AirLampaNative=Object.freeze({isLocal:isLocal});
     window.AndroidJS=Object.freeze({
-        appVersion:function(){return '0.2.1-10';},
+        appVersion:function(){return '0.2.2-11';},
         exit:function(){send('exit');},
         openPlayer:function(url){send('player',{url:url});},
         openYoutube:function(url){send('youtube',{url:url});},

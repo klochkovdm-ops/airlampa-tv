@@ -1,4 +1,4 @@
-# AirLampa Android — 0.2.1
+# AirLampa Android — 0.2.2
 
 Experimental independent Android TV APK (ru.airlampa.tv). Modified GPL-2.0 Lampa web core packaged inside the APK. Newly implemented shell uses Android System WebView with standard editable fields. Browser mode does not implement AndroidJS native APIs; external players, native network requests, HTTP-only services and some plugins may be incompatible. No video sources are preinstalled. TLS validation remains enabled. Device testing pending. Release builds require the same permanent signing key across versions. Do not install the earlier debug-signed test APK if you want in-place upgrades.
 
@@ -33,3 +33,6 @@ Platform reports Android only when the origin-scoped WebMessageListener bridge i
 
 ### HTTP diagnostics (0.2.1)
 HTTP error callbacks report method, fixed endpoint category, status, CORS allow-origin classification and presence of an authentication challenge. Request headers may be incomplete in WebView; NOT_SEEN is not proof that a header was absent on the wire. Native and JavaScript bridge readiness remain visible after clearing the log. Both Jackett host roots are probed with HEAD; these are not search API tests. No request replay, access-control bypass, or network policy changes. No raw paths, query parameters, credentials, header values or bodies are stored.
+
+### TV performance (0.2.2)
+Applies a one-time local performance profile to existing and new installs: disables visual animations, glass and dynamic backgrounds; uses w200 poster thumbnails, two retained pages, and keeps off-screen hiding enabled. Aerial video screensaver is switched to Nature only if Aerial was selected; enabled/disabled screensaver state is preserved. Individual settings remain editable; the profile is not reapplied at later starts. Lazy-loads bokeh only for complex backgrounds, shrinks hidden background canvases to 1x1, releases cached background images, and bounds active background cache to six images. Reduces console entry limits to 100/60 and avoids duplicate object decoding. Network, playback, plugins, updater and user content are not changed. Actual device performance not benchmarked.

@@ -1,0 +1,13 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
+const root=process.argv[2],read=p=>fs.readFileSync(path.join(root,p),'utf8');
+const app=read('src/app.js'),start=app.indexOf("    if(navigator.userAgent.toLowerCase().indexOf('airlampa/') >= 0 &&\n        !Storage.get('airlampa_tv_profile_v1'");
+assert.ok(start>=0);
+const end=app.indexOf("    LoadingProgress.status('Params init')",start);
+const code=app.slice(start,end),data={screensaver_type:'aerial',torrserver_url:'http://127.0.0.1:8090',player:'airlampa_vlc',extensions:['test']};
+const context={navigator:{userAgent:'Android TV AirLampa/0.2.2'},Storage:{get:(k,d)=>data[k]??d,field:k=>data[k],set:(k,v)=>data[k]=v}};
+vm.runInNewContext(code,context);
+assert.equal(data.background,false);assert.equal(data.animation,false);assert.equal(data.poster_size,'w200');assert.equal(data.pages_save_total,'2');assert.equal(data.screensaver_type,'nature');
+assert.equal(data.player,'airlampa_vlc');assert.equal(data.torrserver_url,'http://127.0.0.1:8090');assert.deepEqual(data.extensions,['test']);
+data.background=true;vm.runInNewContext(code,context);assert.equal(data.background,true);
+const bg=read('src/interaction/background.js');assert.ok(bg.includes("if(!Storage.field('background')){"));assert.ok(bg.includes("if(a.length >= 6)"));assert.ok(bg.includes("function loadBokeh()"));
+console.log('TV performance profile: migration, preservation and background checks passed');
