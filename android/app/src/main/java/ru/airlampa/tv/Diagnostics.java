@@ -31,9 +31,9 @@ final class Diagnostics {
     private boolean closed;
     private String last;
     private static final String[] HOSTS = {
-        "nb557.github.io", "cors.nb557.workers.dev", "cors.fx666.workers.dev", "cors.nb557.deno.net"
+        "nb557.github.io", "cors.nb557.workers.dev", "cors.fx666.workers.dev", "cors.nb557.deno.net", "jac.black"
     };
-    private static final String[] LABELS = {"PLUGIN", "PROXY1", "PROXY2", "PROXY3"};
+    private static final String[] LABELS = {"PLUGIN", "PROXY1", "PROXY2", "PROXY3", "JACKETT"};
     private static final Pattern SAFE = Pattern.compile("AIRLAMPA_DIAG\\|(XHR|FETCH|MEDIA|SCRIPT)\\|(HTTPS|HTTP|OTHER)\\|(PLUGIN|PROXY1|PROXY2|PROXY3|LOCAL|OTHER)\\|[A-Za-z0-9.:-]{1,253}\\|(HTTP_[0-9]{1,3}|ERROR|TIMEOUT|ABORT|CODE_[0-9]{1,2})");
 
     Diagnostics(Activity a) { activity = a; }
@@ -66,6 +66,8 @@ final class Diagnostics {
             refresh();
         });
     }
+    void nativeStatus(int status) { add("NATIVE TORRSERVER HTTP " + status); }
+    void nativeReady(boolean ready) { add(ready ? "ANDROID BRIDGE READY" : "ANDROID BRIDGE UNAVAILABLE"); }
     void httpError(Uri uri, int status) { add("WEB " + target(uri) + " HTTP " + status); }
     void webError(Uri uri, int code) {
         String reason;
@@ -108,7 +110,7 @@ final class Diagnostics {
         ScrollView scroll = new ScrollView(activity);
         scroll.setFocusable(true);
         scroll.addView(report, new ScrollView.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,ViewGroup.LayoutParams.WRAP_CONTENT));
-        dialog = new AlertDialog.Builder(activity).setTitle("AirLampa 0.1.7 — Диагностика")
+        dialog = new AlertDialog.Builder(activity).setTitle("AirLampa 0.2.0 — Диагностика")
             .setView(scroll).setPositiveButton("Закрыть",null)
             .setNeutralButton("Проверить сеть",null).setNegativeButton("Очистить",null).create();
         dialog.setOnDismissListener(d -> { report=null; dialog=null; });

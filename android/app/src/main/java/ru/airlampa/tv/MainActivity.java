@@ -27,6 +27,7 @@ public class MainActivity extends Activity {
     private static final String START = "https://" + HOST + "/assets/lampa/index.html";
     private WebView web;
     private Diagnostics diagnostics;
+    private NativeClient nativeClient;
     private UpdateManager updates;
     private View fullVideo;
     private WebChromeClient.CustomViewCallback fullCallback;
@@ -54,6 +55,8 @@ public class MainActivity extends Activity {
         s.setUserAgentString(s.getUserAgentString() + " Android TV AirLampa/" + updates.version());
         final WebViewAssetLoader loader = new WebViewAssetLoader.Builder()
             .addPathHandler("/assets/", new WebViewAssetLoader.AssetsPathHandler(this)).build();
+        nativeClient = new NativeClient(this, web, diagnostics);
+        nativeClient.install();
         web.setWebViewClient(new WebViewClient() {
             @Override public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) {
                 Uri target = r.getUrl();
@@ -132,7 +135,7 @@ public class MainActivity extends Activity {
             && u.getPort() == 8090 && u.getUserInfo() == null;
     }
 
-    private void openVlc(String raw) {
+    void openVlc(String raw) {
         if (raw == null || raw.length() > 32768) return;
         final Uri media;
         try {
@@ -181,7 +184,12 @@ public class MainActivity extends Activity {
     }
     @Override protected void onPause() { super.onPause(); if(updates!=null) updates.pause(); if(web!=null) web.onPause(); }
     @Override protected void onResume() { super.onResume(); if(updates!=null) updates.resume(); if(web!=null) web.onResume(); }
+    @Override protected void onActivityResult(int request, int result, Intent data) {
+        super.onActivityResult(request,result,data);
+        if(nativeClient!=null) nativeClient.activityResult(request,result,data);
+    }
     @Override protected void onDestroy() {
+        if(nativeClient!=null) nativeClient.close();
         if (diagnostics != null) diagnostics.close();
         if (updates != null) { updates.close(); updates=null; }
         if (web != null) { web.stopLoading(); web.destroy(); web=null; }

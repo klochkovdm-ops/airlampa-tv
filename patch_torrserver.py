@@ -10,6 +10,5 @@ edit('src/interaction/torserver.js', '    return u ? Utils.checkEmptyUrl(u) : u'
         return 'http://' + u.trim().replace(/\\/$/, '')
     }
     return u ? Utils.checkEmptyUrl(u) : u""")
-# Browser clients use the normal HTTP API, not the missing Android native bridge.
-edit('src/interaction/settings/params.js',"trigger('internal_torrclient', true)","trigger('internal_torrclient', navigator.userAgent.toLowerCase().indexOf('airlampa/') < 0)")
+# AirLampa uses Lampa's built-in TorrServer API client.
 print('Local TorrServer configuration patched')
