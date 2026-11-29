@@ -1,0 +1,46 @@
+name: AirLampa web core
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Fetch pinned upstream and apply keyboard patch
+        run: bash prepare.sh
+      - name: Prepare non-interactive build
+        run: python3 build_web.py lampa-source
+      - name: Install dependencies
+        working-directory: lampa-source
+        run: npm install --no-audit --no-fund
+      - name: Compile web application
+        working-directory: lampa-source
+        run: |
+          npx gulp airlampa_build
+          test -s build/github/lampa/app.min.js
+          test -s build/github/lampa/index.html
+          test -s build/github/lampa/css/app.css
+          node --check build/github/lampa/app.min.js
+          cp LICENSE build/github/lampa/LICENSE
+      - name: Package corresponding patched source
+        run: |
+          mkdir -p dist
+          tar --exclude=.git --exclude=node_modules --exclude=build --exclude=dest -czf dist/airlampa-source.tar.gz -C lampa-source .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: airlampa-web-0.1.0
+          path: lampa-source/build/github/lampa/
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: airlampa-source-0.1.0
+          path: dist/airlampa-source.tar.gz
+          if-no-files-found: error
