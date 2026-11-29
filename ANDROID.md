@@ -1,4 +1,4 @@
-# AirLampa Android — 0.2.3
+# AirLampa Android — 0.2.4
 
 Experimental independent Android TV APK (ru.airlampa.tv). Modified GPL-2.0 Lampa web core packaged inside the APK. Newly implemented shell uses Android System WebView with standard editable fields. Browser mode does not implement AndroidJS native APIs; external players, native network requests, HTTP-only services and some plugins may be incompatible. No video sources are preinstalled. TLS validation remains enabled. Device testing pending. Release builds require the same permanent signing key across versions. Do not install the earlier debug-signed test APK if you want in-place upgrades.
 
@@ -39,3 +39,6 @@ Applies a one-time local performance profile to existing and new installs: disab
 
 ### VLC handoff (0.2.3)
 The Android bridge is the primary playback handoff; the custom URL scheme is only a fallback when no bridge is available. Explicit Android/VLC selection takes precedence over the stored player choice, and the one-shot choice is cleared after dispatch. Local TorrServer preload links are converted to play links. Android first tries ACTION_VIEW with video/* and, if no matching activity exists, ACTION_VIEW with URI alone, both restricted to VLC. A confirmation dialog is retained; launch and activity-return events are recorded, without storing media URLs. Android activity return is not proof of successful playback. Device testing pending.
+
+### Local playback via TorrServe (0.2.4)
+For an existing local HTTP /stream URL with a valid hash and file index, the confirmation dialog now offers delegation to the installed TorrServe app (default button) or direct VLC. Delegation uses TorrServe's exported PlayActivity with hash, fileIndex and action=play; no new magnet link or external search is performed. TorrServe uses its own configured player. The direct local VLC intent uses FLAG_ACTIVITY_NEW_TASK and startActivity rather than startActivityForResult, matching the launch pattern in the TorrServe client. Local localhost stream addresses are normalized to 127.0.0.1 for direct playback. Other media retains previous VLC behavior. No new services or permissions. Compatibility with the installed TorrServe version and playback remain device-test requirements.

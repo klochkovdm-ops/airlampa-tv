@@ -51,12 +51,12 @@ jobs:
           tar --exclude=.git --exclude=node_modules --exclude=build --exclude=dest -czf dist/airlampa-source.tar.gz -C lampa-source .
       - uses: actions/upload-artifact@v4
         with:
-          name: airlampa-web-0.2.3
+          name: airlampa-web-0.2.4
           path: lampa-source/build/github/lampa/
           if-no-files-found: error
       - uses: actions/upload-artifact@v4
         with:
-          name: airlampa-source-0.2.3
+          name: airlampa-source-0.2.4
           path: dist/airlampa-source.tar.gz
           if-no-files-found: error
 
@@ -77,11 +77,11 @@ jobs:
           gradle-version: '8.9'
       - uses: actions/download-artifact@v4
         with:
-          name: airlampa-web-0.2.3
+          name: airlampa-web-0.2.4
           path: android/app/src/main/assets/lampa
       - uses: actions/download-artifact@v4
         with:
-          name: airlampa-source-0.2.3
+          name: airlampa-source-0.2.4
           path: dist
       - uses: android-actions/setup-android@v3
         with:
@@ -118,7 +118,7 @@ jobs:
           sha256sum dist/AirLampa.apk > dist/AirLampa.apk.sha256
       - uses: actions/upload-artifact@v4
         with:
-          name: airlampa-apk-0.2.3
+          name: airlampa-apk-0.2.4
           path: dist/AirLampa.apk
       - name: Remove temporary signing key
         if: always()
@@ -127,4 +127,4 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create v0.2.3 dist/AirLampa.apk dist/AirLampa.apk.sha256 dist/airlampa-source.tar.gz --target "$GITHUB_SHA" --title "AirLampa 0.2.3" --notes "Direct native VLC handoff, explicit player selection, launch and return diagnostics; TV performance profile retained. Device testing pending. Signed with permanent AirLampa release key." --latest
+          gh release create v0.2.4 dist/AirLampa.apk dist/AirLampa.apk.sha256 dist/airlampa-source.tar.gz --target "$GITHUB_SHA" --title "AirLampa 0.2.4" --notes "Local playback delegation to installed TorrServe and separate-task VLC launch; TV performance profile retained. Device testing pending. Signed with permanent AirLampa release key." --latest

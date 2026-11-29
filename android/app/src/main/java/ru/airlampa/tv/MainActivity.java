@@ -139,6 +139,24 @@ public class MainActivity extends Activity {
     }
 
     private static final int VLC_REQUEST=4302;
+
+    private static final class LocalSelection {
+        final String hash;
+        final int index;
+        LocalSelection(String hash,int index){this.hash=hash;this.index=index;}
+    }
+    private static LocalSelection localSelection(Uri media) {
+        if (!"http".equalsIgnoreCase(media.getScheme()) || !isLocalTorrServer(media)
+            || media.getPath()==null || !media.getPath().startsWith("/stream/")) return null;
+        try {
+            String hash=media.getQueryParameter("link");
+            String index=media.getQueryParameter("index");
+            if(hash==null||!hash.matches("(?i)[0-9a-f]{40}|[0-9a-f]{64}")||
+               index==null||!index.matches("[0-9]{1,9}")) return null;
+            return new LocalSelection(hash,Integer.parseInt(index));
+        } catch(RuntimeException e){return null;}
+    }
+
     void openVlc(String raw) {
         diagnostics.vlcEvent("NATIVE REQUEST");
         if (raw == null || raw.length() > 32768 || raw.isEmpty()) {
@@ -159,32 +177,66 @@ public class MainActivity extends Activity {
                 .setPositiveButton("OK",null).show();
             return;
         }
-        // Confirm the external handoff; only VLC is targeted, never an arbitrary app.
-        new AlertDialog.Builder(this).setTitle("Открыть в VLC?")
-            .setMessage("Источник: "+media.getHost())
-            .setPositiveButton("Открыть", (d,w) -> {
-                Intent intent = new Intent(Intent.ACTION_VIEW);
-                intent.setDataAndType(media, "video/*");
-                intent.setPackage("org.videolan.vlc");
-                try {
-                    startActivityForResult(intent,VLC_REQUEST);
-                    diagnostics.console("AIRLAMPA_VLC_STARTED");
-                } catch (android.content.ActivityNotFoundException e) {
-                    try {
-                        Intent fallback=new Intent(Intent.ACTION_VIEW,media);
-                        fallback.setPackage("org.videolan.vlc");
-                        startActivityForResult(fallback,VLC_REQUEST);
-                        diagnostics.vlcEvent("HANDOFF URI ONLY");
-                    } catch (RuntimeException failed) {
-                        diagnostics.vlcEvent("ACTIVITY UNAVAILABLE");
-                        new AlertDialog.Builder(this).setMessage("VLC не принимает ссылку. Проверьте установленное приложение.")
-                            .setPositiveButton("OK",null).show();
-                    }
-                } catch (RuntimeException e) {
-                    diagnostics.vlcEvent("LAUNCH ERROR");
-                    new AlertDialog.Builder(this).setMessage("Android не смог запустить VLC.").setPositiveButton("OK",null).show();
-                }
-            }).setNegativeButton("Отмена",null).show();
+        LocalSelection selected=localSelection(media);
+        if(selected!=null){
+            new AlertDialog.Builder(this).setTitle("Воспроизведение торрента")
+                .setMessage("Через TorrServe — сервер сам подготовит выбранный файл и запустит настроенный плеер. VLC — прямая передача ссылки.")
+                .setPositiveButton("Через TorrServe",(d,w)->openViaTorrServe(selected,media))
+                .setNeutralButton("VLC напрямую",(d,w)->launchVlc(media))
+                .setNegativeButton("Отмена",null).show();
+        }else{
+            new AlertDialog.Builder(this).setTitle("Открыть в VLC?")
+                .setMessage("Источник: "+media.getHost())
+                .setPositiveButton("Открыть",(d,w)->launchVlc(media))
+                .setNegativeButton("Отмена",null).show();
+        }
+    }
+
+    private void openViaTorrServe(LocalSelection selected,Uri media){
+        // Only pass an existing local selection, not an arbitrary remote link.
+        Intent intent=new Intent(Intent.ACTION_VIEW);
+        intent.setClassName("ru.yourok.torrserve","ru.yourok.torrserve.ui.activities.play.PlayActivity");
+        intent.putExtra("hash",selected.hash);
+        intent.putExtra("fileIndex",selected.index);
+        intent.putExtra("action","play");
+        try{
+            startActivity(intent);
+            diagnostics.vlcEvent("TORRSERVE DELEGATED");
+        }catch(RuntimeException e){
+            diagnostics.vlcEvent("TORRSERVE ACTIVITY UNAVAILABLE");
+            new AlertDialog.Builder(this).setMessage("Установленный TorrServe не принимает команду запуска.")
+                .setPositiveButton("VLC напрямую",(d,w)->launchVlc(media))
+                .setNegativeButton("Отмена",null).show();
+        }
+    }
+
+    private void launchVlc(Uri media){
+        boolean local="http".equalsIgnoreCase(media.getScheme())&&isLocalTorrServer(media);
+        Uri target=local?media.buildUpon().encodedAuthority("127.0.0.1:8090").build():media;
+        Intent intent = new Intent(Intent.ACTION_VIEW);
+        intent.setDataAndType(target, "video/*");
+        intent.setPackage("org.videolan.vlc");
+        if(local)intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        try {
+            if(local)startActivity(intent);else startActivityForResult(intent,VLC_REQUEST);
+            diagnostics.console("AIRLAMPA_VLC_STARTED");
+            if(local)diagnostics.vlcEvent("LOCAL NEW TASK");
+        } catch (android.content.ActivityNotFoundException e) {
+            try {
+                Intent fallback=new Intent(Intent.ACTION_VIEW,target);
+                fallback.setPackage("org.videolan.vlc");
+                if(local){fallback.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);startActivity(fallback);}
+                else startActivityForResult(fallback,VLC_REQUEST);
+                diagnostics.vlcEvent("HANDOFF URI ONLY");
+            } catch (RuntimeException failed) {
+                diagnostics.vlcEvent("ACTIVITY UNAVAILABLE");
+                new AlertDialog.Builder(this).setMessage("VLC не принимает ссылку. Проверьте установленное приложение.")
+                    .setPositiveButton("OK",null).show();
+            }
+        } catch (RuntimeException e) {
+            diagnostics.vlcEvent("LAUNCH ERROR");
+            new AlertDialog.Builder(this).setMessage("Android не смог запустить VLC.").setPositiveButton("OK",null).show();
+        }
     }
 
     private void closeVideo() {
