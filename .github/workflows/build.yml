@@ -22,6 +22,7 @@ jobs:
           python3 patch_ads.py lampa-source
           node test_ads.cjs lampa-source
           python3 patch_diagnostics.py lampa-source
+          python3 patch_vlc.py lampa-source
           node test_diagnostics.cjs
           node --check lampa-source/public/airlampa-diagnostics.js
           python3 build_web.py lampa-source
@@ -43,12 +44,12 @@ jobs:
           tar --exclude=.git --exclude=node_modules --exclude=build --exclude=dest -czf dist/airlampa-source.tar.gz -C lampa-source .
       - uses: actions/upload-artifact@v4
         with:
-          name: airlampa-web-0.1.4
+          name: airlampa-web-0.1.5
           path: lampa-source/build/github/lampa/
           if-no-files-found: error
       - uses: actions/upload-artifact@v4
         with:
-          name: airlampa-source-0.1.4
+          name: airlampa-source-0.1.5
           path: dist/airlampa-source.tar.gz
           if-no-files-found: error
 
@@ -69,11 +70,11 @@ jobs:
           gradle-version: '8.9'
       - uses: actions/download-artifact@v4
         with:
-          name: airlampa-web-0.1.4
+          name: airlampa-web-0.1.5
           path: android/app/src/main/assets/lampa
       - uses: actions/download-artifact@v4
         with:
-          name: airlampa-source-0.1.4
+          name: airlampa-source-0.1.5
           path: dist
       - uses: android-actions/setup-android@v3
         with:
@@ -110,7 +111,7 @@ jobs:
           sha256sum dist/AirLampa.apk > dist/AirLampa.apk.sha256
       - uses: actions/upload-artifact@v4
         with:
-          name: airlampa-apk-0.1.4
+          name: airlampa-apk-0.1.5
           path: dist/AirLampa.apk
       - name: Remove temporary signing key
         if: always()
@@ -119,4 +120,4 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create v0.1.4 dist/AirLampa.apk dist/AirLampa.apk.sha256 dist/airlampa-source.tar.gz --target "$GITHUB_SHA" --title "AirLampa 0.1.4" --notes "In-app signed APK updates, startup update checks, and more precise network diagnostics. Device testing pending. Signed with permanent AirLampa release key." --latest
+          gh release create v0.1.5 dist/AirLampa.apk dist/AirLampa.apk.sha256 dist/airlampa-source.tar.gz --target "$GITHUB_SHA" --title "AirLampa 0.1.5" --notes "Optional VLC external playback for online video; diagnostics and signed updates retained. Device testing pending. Signed with permanent AirLampa release key." --latest

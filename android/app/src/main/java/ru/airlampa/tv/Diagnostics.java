@@ -81,6 +81,7 @@ final class Diagnostics {
     }
     void sslError(int code) { add("WEB TLS CERTIFICATE "+code); }
     void console(String msg) {
+        if ("AIRLAMPA_VLC_STARTED".equals(msg)) { add("VLC HANDOFF STARTED"); return; }
         if ("AIRLAMPA_DIAG_OPEN".equals(msg)) { activity.runOnUiThread(this::show); return; }
         if (msg == null) return;
         if (SAFE.matcher(msg).matches()) {
@@ -106,7 +107,7 @@ final class Diagnostics {
         ScrollView scroll = new ScrollView(activity);
         scroll.setFocusable(true);
         scroll.addView(report, new ScrollView.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,ViewGroup.LayoutParams.WRAP_CONTENT));
-        dialog = new AlertDialog.Builder(activity).setTitle("AirLampa 0.1.4 — Диагностика")
+        dialog = new AlertDialog.Builder(activity).setTitle("AirLampa 0.1.5 — Диагностика")
             .setView(scroll).setPositiveButton("Закрыть",null)
             .setNeutralButton("Проверить сеть",null).setNegativeButton("Очистить",null).create();
         dialog.setOnDismissListener(d -> { report=null; dialog=null; });

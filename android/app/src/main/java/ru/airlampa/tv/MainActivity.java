@@ -65,6 +65,10 @@ public class MainActivity extends Activity {
             @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
                 if (!r.isForMainFrame()) return false;
                 Uri u = r.getUrl();
+                if ("airlampa".equals(u.getScheme())) {
+                    if ("vlc".equals(u.getHost())) openVlc(u.getQueryParameter("url"));
+                    return true;
+                }
                 if ("https".equals(u.getScheme()) && HOST.equals(u.getHost())) return false;
                 if ("https".equals(u.getScheme())) {
                     try { startActivity(new Intent(Intent.ACTION_VIEW, u)); }
@@ -113,6 +117,37 @@ public class MainActivity extends Activity {
             return true;
         }
         return super.onKeyDown(keyCode, event);
+    }
+
+    private void openVlc(String raw) {
+        if (raw == null || raw.length() > 32768) return;
+        final Uri media;
+        try {
+            java.net.URI parsed = new java.net.URI(raw);
+            String scheme = parsed.getScheme();
+            if (!("https".equalsIgnoreCase(scheme) || "http".equalsIgnoreCase(scheme))
+                    || parsed.getHost() == null || parsed.getUserInfo() != null) throw new IllegalArgumentException();
+            media = Uri.parse(raw);
+        } catch (Exception e) {
+            new AlertDialog.Builder(this).setMessage("VLC: неподдерживаемый адрес видео.")
+                .setPositiveButton("OK",null).show();
+            return;
+        }
+        // Confirm the external handoff; only VLC is targeted, never an arbitrary app.
+        new AlertDialog.Builder(this).setTitle("Открыть в VLC?")
+            .setMessage("Источник: "+media.getHost())
+            .setPositiveButton("Открыть", (d,w) -> {
+                Intent intent = new Intent(Intent.ACTION_VIEW);
+                intent.setDataAndType(media, "video/*");
+                intent.setPackage("org.videolan.vlc");
+                try {
+                    startActivity(intent);
+                    diagnostics.console("AIRLAMPA_VLC_STARTED");
+                } catch (android.content.ActivityNotFoundException e) {
+                    new AlertDialog.Builder(this).setMessage("VLC не найден. Проверьте, что VLC установлен на приставке.")
+                        .setPositiveButton("OK",null).show();
+                }
+            }).setNegativeButton("Отмена",null).show();
     }
 
     private void closeVideo() {
