@@ -9,10 +9,10 @@ def edit(rel, old, new):
 edit('index/github/index.html','    <meta charset="UTF-8">','    <meta charset="UTF-8">\n    <script src="./airlampa-diagnostics.js"></script>')
 edit('src/templates/settings/interface.js','    <div class="settings-param-title"><span>#{settings_interface_background}</span></div>', '''    <div class="settings-param selector" data-type="button" data-name="airlampa_diagnostics">
         <div class="settings-param__name">Диагностика сети</div>
-        <div class="settings-param__descr">Открыть журнал ошибок AirLampa</div>
+        <div class="settings-param__descr">Открыть журнал ошибок Lampa</div>
     </div>
     <div class="settings-param selector" data-type="button" data-name="airlampa_updates">
-        <div class="settings-param__name">Обновления AirLampa</div>
+        <div class="settings-param__name">Обновления Lampa</div>
         <div class="settings-param__descr">Проверить новую версию и настроить автопроверку</div>
     </div>
     <div class="settings-param-title"><span>#{settings_interface_background}</span></div>''')

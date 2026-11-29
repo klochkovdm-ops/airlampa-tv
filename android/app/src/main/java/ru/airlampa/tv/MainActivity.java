@@ -90,7 +90,7 @@ public class MainActivity extends Activity {
             @Override public void onReceivedError(WebView v, WebResourceRequest r, WebResourceError e) {
                 diagnostics.webError(r.getUrl(), e.getErrorCode());
                 if (r.isForMainFrame()) new AlertDialog.Builder(MainActivity.this)
-                    .setMessage("Не удалось открыть AirLampa. Код: " + e.getErrorCode())
+                    .setMessage("Не удалось открыть Lampa. Код: " + e.getErrorCode())
                     .setPositiveButton("Повторить", (d,w) -> web.loadUrl(START))
                     .setNegativeButton("Выход", (d,w) -> finish()).show();
             }
@@ -230,7 +230,7 @@ public class MainActivity extends Activity {
     @Override public void onBackPressed() {
         if (fullVideo != null) { closeVideo(); return; }
         web.evaluateJavascript("(function(){if(document.activeElement && /^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName)){document.activeElement.blur();return true;} if(window.Lampa && Lampa.Controller){Lampa.Controller.back();return true;}return false;})()", result -> {
-            if (!"true".equals(result)) new AlertDialog.Builder(this).setMessage("Закрыть AirLampa?")
+            if (!"true".equals(result)) new AlertDialog.Builder(this).setMessage("Закрыть Lampa?")
                 .setPositiveButton("Да", (d,w)->finish()).setNegativeButton("Нет",null).show();
         });
     }

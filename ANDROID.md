@@ -1,4 +1,4 @@
-# AirLampa Android — 0.2.5
+# Lampa Android — 0.3.0
 
 Experimental independent Android TV APK (ru.airlampa.tv). Modified GPL-2.0 Lampa web core packaged inside the APK. Newly implemented shell uses Android System WebView with standard editable fields. Browser mode does not implement AndroidJS native APIs; external players, native network requests, HTTP-only services and some plugins may be incompatible. No video sources are preinstalled. TLS validation remains enabled. Device testing pending. Release builds require the same permanent signing key across versions. Do not install the earlier debug-signed test APK if you want in-place upgrades.
 
@@ -45,3 +45,6 @@ For an existing local HTTP /stream URL with a valid hash and file index, the con
 
 ### Direct local VLC (0.2.5)
 Supersedes the local selection dialog from 0.2.4. Valid existing local TorrServer stream selections go straight to the same launchVlc method that was confirmed working in 0.2.4. The unused TorrServe delegation is removed. Nonlocal URLs and URLs that do not match the validated local stream selection retain their confirmation dialog. Existing player preferences, playback flags, network and optimization settings are unchanged. Device testing pending.
+
+### TV design (0.3.0)
+Visible Android app name is Lampa. Existing package, signing key, update asset filename, bridge identifiers and installed settings are retained. The new launcher icon and generated 320x180 banner use the approved lamp artwork. Native TV theme adds top-level navigation using existing menu handlers; the legacy sidebar remains reachable as a fallback for extensions and secondary sections. The compact home uses existing provider endpoints; optional plugin content rows and parental restrictions are preserved. Cards use landscape artwork where supported by data, a static navy theme, and a simple focus outline. Movie detail keeps original play/provider handling and adds shortcut buttons to existing torrent/trailer actions when available. No playback code changed. Actual remote navigation and rendering require a device test; not a pixel-perfect rendering of the concept.

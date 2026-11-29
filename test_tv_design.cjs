@@ -1,0 +1,10 @@
+const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
+const read=p=>fs.readFileSync(path.join(process.argv[2],p),'utf8');
+const head=read('src/interaction/head/head.js');
+assert.ok(head.includes("item.trigger('hover:enter')"));
+assert.ok(head.includes("['mytorrents','Торренты']"));
+assert.ok(read('src/components/full/start.js').includes("original.trigger('hover:enter')"));
+for(const source of ['tmdb','cub'])assert.ok(read('src/core/api/sources/'+source+'.js').includes("return compactNext"));
+assert.ok(read('src/sass/app.scss').includes("@import 'tv-design'"));
+assert.ok(fs.statSync(path.join(process.argv[2],'public/img/lampa-brand.jpg')).size>1000);
+console.log('TV design integration checks passed');

@@ -26,6 +26,8 @@ jobs:
           python3 patch_torrserver.py lampa-source
           python3 patch_native.py lampa-source
           python3 patch_performance.py lampa-source
+          python3 patch_tv_design.py lampa-source
+          node test_tv_design.cjs lampa-source
           node test_performance.cjs lampa-source
           node test_vlc.cjs lampa-source
           node --check lampa-source/public/airlampa-native.js
@@ -51,12 +53,12 @@ jobs:
           tar --exclude=.git --exclude=node_modules --exclude=build --exclude=dest -czf dist/airlampa-source.tar.gz -C lampa-source .
       - uses: actions/upload-artifact@v4
         with:
-          name: airlampa-web-0.2.5
+          name: airlampa-web-0.3.0
           path: lampa-source/build/github/lampa/
           if-no-files-found: error
       - uses: actions/upload-artifact@v4
         with:
-          name: airlampa-source-0.2.5
+          name: airlampa-source-0.3.0
           path: dist/airlampa-source.tar.gz
           if-no-files-found: error
 
@@ -77,11 +79,11 @@ jobs:
           gradle-version: '8.9'
       - uses: actions/download-artifact@v4
         with:
-          name: airlampa-web-0.2.5
+          name: airlampa-web-0.3.0
           path: android/app/src/main/assets/lampa
       - uses: actions/download-artifact@v4
         with:
-          name: airlampa-source-0.2.5
+          name: airlampa-source-0.3.0
           path: dist
       - uses: android-actions/setup-android@v3
         with:
@@ -104,6 +106,9 @@ jobs:
           AIRLAMPA_KEYSTORE_PASSWORD: ${{ secrets.AIRLAMPA_KEYSTORE_PASSWORD }}
         working-directory: android
         run: |
+          python3 -m venv "$RUNNER_TEMP/brand-env"
+          "$RUNNER_TEMP/brand-env/bin/pip" install Pillow==11.3.0
+          "$RUNNER_TEMP/brand-env/bin/python" ../brand_assets.py android
           sdkmanager "platforms;android-35" "build-tools;35.0.0"
           test -f "$ANDROID_HOME/platforms/android-35/android.jar"
           gradle --no-daemon :app:assembleRelease
@@ -118,7 +123,7 @@ jobs:
           sha256sum dist/AirLampa.apk > dist/AirLampa.apk.sha256
       - uses: actions/upload-artifact@v4
         with:
-          name: airlampa-apk-0.2.5
+          name: airlampa-apk-0.3.0
           path: dist/AirLampa.apk
       - name: Remove temporary signing key
         if: always()
@@ -127,4 +132,4 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create v0.2.5 dist/AirLampa.apk dist/AirLampa.apk.sha256 dist/airlampa-source.tar.gz --target "$GITHUB_SHA" --title "AirLampa 0.2.5" --notes "Direct VLC launch for local torrent streams without the selection dialog; existing playback mechanism retained. Device testing pending. Signed with permanent AirLampa release key." --latest
+          gh release create v0.3.0 dist/AirLampa.apk dist/AirLampa.apk.sha256 dist/airlampa-source.tar.gz --target "$GITHUB_SHA" --title "AirLampa 0.3.0" --notes "Lampa TV redesign: navy theme, top navigation, compact home catalogue, new Android TV icon and banner. Existing playback and update identity retained. Device testing pending. Signed with permanent AirLampa release key." --latest

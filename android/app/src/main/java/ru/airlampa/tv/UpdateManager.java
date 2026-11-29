@@ -60,7 +60,7 @@ final class UpdateManager {
         if(!active()) return;
         if(updateDialog!=null && updateDialog.isShowing()) return;
         boolean enabled=prefs.getBoolean("auto",true);
-        updateDialog=new AlertDialog.Builder(activity).setTitle("Обновления AirLampa · "+version())
+        updateDialog=new AlertDialog.Builder(activity).setTitle("Обновления Lampa · "+version())
             .setMultiChoiceItems(new String[]{"Проверять при запуске"},new boolean[]{enabled},
                 (d,w,on)->prefs.edit().putBoolean("auto",on).apply())
             .setPositiveButton("Проверить сейчас",(d,w)->check(true))
@@ -99,7 +99,7 @@ final class UpdateManager {
                 activity.runOnUiThread(()->{
                     busy=false;
                     if(!active() || (updateDialog!=null && updateDialog.isShowing())) return;
-                    updateDialog=new AlertDialog.Builder(activity).setTitle("Доступна AirLampa "+tag.substring(1))
+                    updateDialog=new AlertDialog.Builder(activity).setTitle("Доступна Lampa "+tag.substring(1))
                         .setMessage("Текущая версия: "+version()+". Скачать и установить обновление? Настройки сохранятся.")
                         .setPositiveButton("Обновить",(d,w)->download(expected,hash,length))
                         .setNegativeButton("Позже",null).create();
@@ -204,7 +204,7 @@ final class UpdateManager {
             verify(file);
             if(!canInstall()) {
                 new AlertDialog.Builder(activity).setTitle("Разрешение на установку")
-                    .setMessage("Разрешите установку приложений из AirLampa в настройках Android TV. После возврата откроется установщик.")
+                    .setMessage("Разрешите установку приложений из Lampa в настройках Android TV. После возврата откроется установщик.")
                     .setPositiveButton("Настройки",(d,w)->{
                         try {
                             pending=file;

@@ -1,0 +1,49 @@
+body.lampa-tv-design:not(.black--style){
+    background: linear-gradient(145deg,#102942 0%,#071829 38%,#030c19 100%) !important;
+}
+body.lampa-tv-design {
+    font-family: Roboto, Arial, sans-serif;
+    .head {background:#071727;}
+    .head__body {padding: .55em 2em; gap:.5em;}
+    .head__logo-icon {display:flex;align-items:center;width:auto;gap:.35em;margin-right:.7em;}
+    .head__logo-icon img {width:2.6em;height:2.6em;border-radius:.4em;}
+    .head__logo-icon span {font-size:1.65em;font-weight:600;color:#d8efff;}
+    .lampa-tv-nav {display:flex;align-items:center;gap:.3em;flex-shrink:0;}
+    .lampa-tv-tab {padding:.65em .8em;font-size:1.25em;color:#c5d7e8;border-radius:1.5em;white-space:nowrap;}
+    .lampa-tv-tab.selected {background:#16395a;color:#fff;}
+    .lampa-tv-tab.focus,.lampa-tv-tab.hover {background:#165c95;color:#fff;box-shadow:inset 0 0 0 2px #72d5ff;}
+    .head__title {font-size:1.05em;margin-left:.5em;min-width:0;}
+    .head__actions {margin-left:auto;}
+    .head__action {margin-left:.4em;width:2.5em;height:2.5em;}
+    .head__action.focus,.head__action.hover {background:#d6e9ff;color:#18334d;}
+    .head__time,.head__markers {display:none;}
+    .wrap__left,.wrap__content,.card {will-change:auto;}
+    .wrap__left {background:#0c2033;}
+    .menu__item {border-radius:.65em;padding:.7em 1em;}
+    .menu__item.focus,.menu__item.hover {background:#d6e9ff;color:#18334d;}
+    .card__img {border-radius:.65em;}
+    .card__title {font-weight:400;-webkit-line-clamp:2;line-clamp:2;}
+    .card__filter {mix-blend-mode:normal;}
+    .card.focus .card__view::after,.card.hover .card__view::after {
+        inset:-.18em;border:.18em solid #71d8ff;border-radius:.85em;z-index:2;box-shadow:0 0 .4em #48b8e966;
+    }
+    .card--wide {width:15em;}
+    .card--wide .card__promo {padding:.5em;}
+    .card--wide .card__promo-text {display:none;}
+    .card--wide .card__promo-title {font-size:1.2em;}
+    .full-start-new {padding-bottom:2em;}
+    .full-start-new__body {align-items:flex-start;}
+    .full-start-new__left {width:17em;margin-right:2.4em;}
+    .full-start-new__right {min-width:0;}
+    .full-start-new__title {font-size:3em;}
+    .full-start-new__rate-line {margin-bottom:.8em;}
+    .full-start-new__reactions {min-height:0;margin-bottom:.5em;}
+    .lampa-tv-synopsis {font-size:1.18em;line-height:1.4;color:#d6e1ef;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden;margin:.5em 0 1em;}
+    .full-start-new__buttons {flex-wrap:wrap;gap:.35em;}
+    .full-start-new__buttons .full-start__button {background:#203448;border-radius:.65em;}
+    .full-start-new__buttons .full-start__button.focus {background:#145e95;color:#fff;box-shadow:inset 0 0 0 2px #72d5ff;}
+    .full-start-new__buttons .button--play span,.full-start-new__buttons .lampa-tv-shortcut span,.full-start-new__buttons .button--book span {display:inline;}
+}
+body:not(.lampa-tv-design) .lampa-tv-nav {display:none;}
+body:not(.lampa-tv-design) .head__logo-icon span {display:none;}
+@media(max-width:900px){body.lampa-tv-design .lampa-tv-tab {font-size:1.1em;padding:.55em .4em;}body.lampa-tv-design .head__body {padding:.5em 1em;}}

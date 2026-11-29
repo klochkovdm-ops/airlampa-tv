@@ -9,4 +9,4 @@ assert s.count(old) == 1
 platform.write_text(s.replace(old, new))
 html = root / 'index/github/index.html'
 s = html.read_text()
-html.write_text(s.replace('<title>Lampa -', '<title>AirLampa -'))
+html.write_text(s)
