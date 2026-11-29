@@ -138,8 +138,14 @@ public class MainActivity extends Activity {
             && u.getPort() == 8090 && u.getUserInfo() == null;
     }
 
+    private static final int VLC_REQUEST=4302;
     void openVlc(String raw) {
-        if (raw == null || raw.length() > 32768) return;
+        diagnostics.vlcEvent("NATIVE REQUEST");
+        if (raw == null || raw.length() > 32768 || raw.isEmpty()) {
+            diagnostics.vlcEvent("INVALID URL");
+            new AlertDialog.Builder(this).setMessage("VLC: отсутствует адрес видео.").setPositiveButton("OK",null).show();
+            return;
+        }
         final Uri media;
         try {
             java.net.URI parsed = new java.net.URI(raw);
@@ -148,6 +154,7 @@ public class MainActivity extends Activity {
                     || parsed.getHost() == null || parsed.getUserInfo() != null) throw new IllegalArgumentException();
             media = Uri.parse(raw);
         } catch (Exception e) {
+            diagnostics.vlcEvent("INVALID URL");
             new AlertDialog.Builder(this).setMessage("VLC: неподдерживаемый адрес видео.")
                 .setPositiveButton("OK",null).show();
             return;
@@ -160,11 +167,22 @@ public class MainActivity extends Activity {
                 intent.setDataAndType(media, "video/*");
                 intent.setPackage("org.videolan.vlc");
                 try {
-                    startActivity(intent);
+                    startActivityForResult(intent,VLC_REQUEST);
                     diagnostics.console("AIRLAMPA_VLC_STARTED");
                 } catch (android.content.ActivityNotFoundException e) {
-                    new AlertDialog.Builder(this).setMessage("VLC не найден. Проверьте, что VLC установлен на приставке.")
-                        .setPositiveButton("OK",null).show();
+                    try {
+                        Intent fallback=new Intent(Intent.ACTION_VIEW,media);
+                        fallback.setPackage("org.videolan.vlc");
+                        startActivityForResult(fallback,VLC_REQUEST);
+                        diagnostics.vlcEvent("HANDOFF URI ONLY");
+                    } catch (RuntimeException failed) {
+                        diagnostics.vlcEvent("ACTIVITY UNAVAILABLE");
+                        new AlertDialog.Builder(this).setMessage("VLC не принимает ссылку. Проверьте установленное приложение.")
+                            .setPositiveButton("OK",null).show();
+                    }
+                } catch (RuntimeException e) {
+                    diagnostics.vlcEvent("LAUNCH ERROR");
+                    new AlertDialog.Builder(this).setMessage("Android не смог запустить VLC.").setPositiveButton("OK",null).show();
                 }
             }).setNegativeButton("Отмена",null).show();
     }
@@ -189,6 +207,7 @@ public class MainActivity extends Activity {
     @Override protected void onResume() { super.onResume(); if(updates!=null) updates.resume(); if(web!=null) web.onResume(); }
     @Override protected void onActivityResult(int request, int result, Intent data) {
         super.onActivityResult(request,result,data);
+        if(request==VLC_REQUEST && diagnostics!=null) diagnostics.vlcEvent("RETURN "+result);
         if(nativeClient!=null) nativeClient.activityResult(request,result,data);
     }
     @Override protected void onDestroy() {

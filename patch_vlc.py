@@ -19,12 +19,16 @@ edit('src/interaction/settings/params.js', "    trigger('glass_style', Platform.
 
     trigger('glass_style', Platform.screen('mobile'))""")
 edit('src/interaction/player.js', "    else if(Platform.is('apple')){\n        launchExternalPlayer(data, player_need, {", """    else if((!need || need === 'torrent') && navigator.userAgent.toLowerCase().indexOf('airlampa/') >= 0 &&
-        (launch_player === 'airlampa_vlc' || Storage.field(player_need) === 'airlampa_vlc')){
+        (launch_player === 'airlampa_vlc' || launch_player === 'android' || (!launch_player && Storage.field(player_need) === 'airlampa_vlc'))){
+        launch_player = ''
         let media = Torserver.toPlayUrl(data.url)
+        if(data.torrent_hash && typeof media === 'string') media = media.replace(/&preload(?=&|$)/, '&play')
         if(typeof media !== 'string' || !/^https?:\\/\\//i.test(media)) launchInner()
         else Preroll.show(data,()=>{
             listener.send('external',data)
-            window.location.assign('airlampa://vlc?url='+encodeURIComponent(media))
+            console.info('AIRLAMPA_VLC_REQUEST')
+            if(window.AirLampaNative && window.AndroidJS) AndroidJS.openPlayer(media)
+            else window.location.assign('airlampa://vlc?url='+encodeURIComponent(media))
         })
     }
     else if(Platform.is('apple')){
