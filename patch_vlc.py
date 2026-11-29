@@ -25,4 +25,9 @@ edit('src/interaction/player.js', "    else if(Platform.is('apple')){\n        l
     }
     else if(Platform.is('apple')){
         launchExternalPlayer(data, player_need, {""")
-print('VLC playback option and handoff added')
+# Browser mode removes all .is--player elements in settings/component.js.
+# Exempt only the online player selector; leave IPTV and torrent routing unchanged.
+edit('src/templates/settings/player.js',
+     'class="settings-param selector is--player" data-type="select" data-name="player"',
+     'class="settings-param selector" data-type="select" data-name="player"')
+print('VLC playback option, visible selector and handoff added')

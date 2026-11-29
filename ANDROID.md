@@ -1,4 +1,4 @@
-# AirLampa Android — 0.1.5
+# AirLampa Android — 0.1.6
 
 Experimental independent Android TV APK (ru.airlampa.tv). Modified GPL-2.0 Lampa web core packaged inside the APK. Newly implemented shell uses Android System WebView with standard editable fields. Browser mode does not implement AndroidJS native APIs; external players, native network requests, HTTP-only services and some plugins may be incompatible. No video sources are preinstalled. TLS validation remains enabled. Device testing pending. Release builds require the same permanent signing key across versions. Do not install the earlier debug-signed test APK if you want in-place upgrades.
 
@@ -20,5 +20,7 @@ Settings → Interface → Диагностика сети, or remote MENU. Repr
 ### Updates (0.1.4+)
 Open Settings → Interface → Обновления AirLampa. Startup checks are enabled by default; they can be disabled in the same dialog. Only stable releases from this repository are accepted. APK size, SHA-256, package name, version code and signing certificate are verified before launching the Android installer. Android may require permission to install unknown apps and always retains installation control. No repository credentials are embedded. DNS and proxy root probes are diagnostic only; TLS and mixed-content security remain enabled.
 
-### VLC (0.1.5+)
+### VLC (0.1.6+)
 Settings → Player → Player: select VLC (Android) for ordinary online video. The internal player remains the default. AirLampa hands the original HTTP(S) media URL to the installed org.videolan.vlc app after user confirmation; it does not rewrite URLs, forward credentials or disable web security. VLC playback status and progress are not available to AirLampa. IPTV, torrents and YouTube routing are unchanged. A rejected upstream URL or a source requiring additional headers may still fail. Device testing pending.
+
+0.1.6: removed the browser-mode visibility restriction from the online player selector only.
