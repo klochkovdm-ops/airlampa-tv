@@ -1,4 +1,4 @@
-name: AirLampa web core
+name: AirLampa signed APK
 on:
   push:
     branches: [main]
@@ -38,12 +38,12 @@ jobs:
           tar --exclude=.git --exclude=node_modules --exclude=build --exclude=dest -czf dist/airlampa-source.tar.gz -C lampa-source .
       - uses: actions/upload-artifact@v4
         with:
-          name: airlampa-web-0.1.0
+          name: airlampa-web-0.1.1
           path: lampa-source/build/github/lampa/
           if-no-files-found: error
       - uses: actions/upload-artifact@v4
         with:
-          name: airlampa-source-0.1.0
+          name: airlampa-source-0.1.1
           path: dist/airlampa-source.tar.gz
           if-no-files-found: error
 
@@ -64,23 +64,37 @@ jobs:
           gradle-version: '8.9'
       - uses: actions/download-artifact@v4
         with:
-          name: airlampa-web-0.1.0
+          name: airlampa-web-0.1.1
           path: android/app/src/main/assets/lampa
       - uses: actions/download-artifact@v4
         with:
-          name: airlampa-source-0.1.0
+          name: airlampa-source-0.1.1
           path: dist
       - uses: android-actions/setup-android@v3
-      - name: Compile and sign test APK
+      - name: Restore permanent signing key
+        env:
+          AIRLAMPA_KEYSTORE_BASE64: ${{ secrets.AIRLAMPA_KEYSTORE_BASE64 }}
+          AIRLAMPA_KEYSTORE_PASSWORD: ${{ secrets.AIRLAMPA_KEYSTORE_PASSWORD }}
+        run: |
+          if [ -z "$AIRLAMPA_KEYSTORE_BASE64" ] || [ -z "$AIRLAMPA_KEYSTORE_PASSWORD" ]; then
+            echo "::error::Set AIRLAMPA_KEYSTORE_BASE64 and AIRLAMPA_KEYSTORE_PASSWORD in repository Actions secrets"
+            exit 1
+          fi
+          umask 077
+          printf '%s' "$AIRLAMPA_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/airlampa.p12"
+          echo "AIRLAMPA_KEYSTORE_PATH=$RUNNER_TEMP/airlampa.p12" >> "$GITHUB_ENV"
+      - name: Compile and sign release APK
+        env:
+          AIRLAMPA_KEYSTORE_PASSWORD: ${{ secrets.AIRLAMPA_KEYSTORE_PASSWORD }}
         working-directory: android
         run: |
           sdkmanager "platforms;android-35" "build-tools;35.0.0"
           test -f "$ANDROID_HOME/platforms/android-35/android.jar"
-          gradle --no-daemon :app:assembleDebug
+          gradle --no-daemon :app:assembleRelease
       - name: Verify APK and package release
         run: |
           mkdir -p dist
-          cp android/app/build/outputs/apk/debug/app-debug.apk dist/AirLampa.apk
+          cp android/app/build/outputs/apk/release/app-release.apk dist/AirLampa.apk
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose dist/AirLampa.apk
           unzip -Z1 dist/AirLampa.apk > dist/apk-contents.txt
           grep -Fx 'assets/lampa/index.html' dist/apk-contents.txt
@@ -88,10 +102,13 @@ jobs:
           sha256sum dist/AirLampa.apk > dist/AirLampa.apk.sha256
       - uses: actions/upload-artifact@v4
         with:
-          name: airlampa-apk-0.1.0
+          name: airlampa-apk-0.1.1
           path: dist/AirLampa.apk
-      - name: Publish public test release
+      - name: Remove temporary signing key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/airlampa.p12"
+      - name: Publish public signed release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create v0.1.0 dist/AirLampa.apk dist/AirLampa.apk.sha256 dist/airlampa-source.tar.gz --target "$GITHUB_SHA" --title "AirLampa 0.1.0" --notes "Experimental Android TV APK with system keyboard. Device testing pending. Debug-signed; future updates may require reinstall." --latest
+          gh release create v0.1.1 dist/AirLampa.apk dist/AirLampa.apk.sha256 dist/airlampa-source.tar.gz --target "$GITHUB_SHA" --title "AirLampa 0.1.1" --notes "Experimental Android TV APK with system keyboard. Device testing pending. Signed with permanent AirLampa release key." --latest
