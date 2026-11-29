@@ -17,7 +17,9 @@ jobs:
       - name: Fetch pinned upstream and apply keyboard patch
         run: bash prepare.sh
       - name: Prepare non-interactive build
-        run: python3 build_web.py lampa-source
+        run: |
+          python3 prepare_android.py lampa-source
+          python3 build_web.py lampa-source
       - name: Install dependencies
         working-directory: lampa-source
         run: npm install --no-audit --no-fund
@@ -44,3 +46,49 @@ jobs:
           name: airlampa-source-0.1.0
           path: dist/airlampa-source.tar.gz
           if-no-files-found: error
+
+  android:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - uses: actions/download-artifact@v4
+        with:
+          name: airlampa-web-0.1.0
+          path: android/app/src/main/assets/lampa
+      - uses: actions/download-artifact@v4
+        with:
+          name: airlampa-source-0.1.0
+          path: dist
+      - name: Compile and sign test APK
+        working-directory: android
+        run: |
+          sdkmanager "platforms;android-35" "build-tools;35.0.0"
+          gradle --no-daemon :app:assembleDebug
+      - name: Verify APK and package release
+        run: |
+          mkdir -p dist
+          cp android/app/build/outputs/apk/debug/app-debug.apk dist/AirLampa.apk
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose dist/AirLampa.apk
+          unzip -l dist/AirLampa.apk | grep 'assets/lampa/index.html'
+          unzip -l dist/AirLampa.apk | grep 'assets/lampa/app.min.js'
+          sha256sum dist/AirLampa.apk > dist/AirLampa.apk.sha256
+      - uses: actions/upload-artifact@v4
+        with:
+          name: airlampa-apk-0.1.0
+          path: dist/AirLampa.apk
+      - name: Publish public test release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create v0.1.0 dist/AirLampa.apk dist/AirLampa.apk.sha256 dist/airlampa-source.tar.gz --target "$GITHUB_SHA" --title "AirLampa 0.1.0" --notes "Experimental Android TV APK with system keyboard. Device testing pending. Debug-signed; future updates may require reinstall." --latest
