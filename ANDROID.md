@@ -1,4 +1,4 @@
-# AirLampa Android — 0.1.2
+# AirLampa Android — 0.1.3
 
 Experimental independent Android TV APK (ru.airlampa.tv). Modified GPL-2.0 Lampa web core packaged inside the APK. Newly implemented shell uses Android System WebView with standard editable fields. Browser mode does not implement AndroidJS native APIs; external players, native network requests, HTTP-only services and some plugins may be incompatible. No video sources are preinstalled. TLS validation remains enabled. Device testing pending. Release builds require the same permanent signing key across versions. Do not install the earlier debug-signed test APK if you want in-place upgrades.
 
@@ -11,3 +11,7 @@ Create a PKCS12 keystore locally, alias airlampa, using keytool. Store its base6
 ## Player advertising
 
 Settings → Interface → Блокировка рекламы is on by default. Suppresses Lampa player prerolls (including plugin vast_url), banner ads (including vast_banner), and ad-catalog requests while enabled. Disabling restores the normal player advertising path; restart the app to reload ad inventory. Does not modify third-party plugins or filter video CDN/network requests. Ads embedded in video or implemented independently by a plugin are not covered. Real-device playback is not yet verified.
+
+## Local diagnostics
+
+Settings → Interface → Диагностика сети, or remote MENU. Reproduce a failure first, then open the screen. It keeps at most 60 recent sanitized events in memory; clearing or restarting removes them. Reports WebView HTTP and network errors, explicit console CORS/mixed-content warnings, fetch/XHR outcomes and HTML media error codes. Status 0 or a failed fetch alone is not proof of CORS. Optional HTTPS HEAD probes of fixed public endpoints test basic reachability only; no cookies, request credentials, full URLs, query parameters, bodies or stream links are collected. Unknown hosts are grouped as OTHER, not printed. No security policies or network routes are changed. No report is uploaded. Device testing pending.

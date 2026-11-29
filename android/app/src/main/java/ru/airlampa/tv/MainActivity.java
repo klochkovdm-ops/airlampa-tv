@@ -1,6 +1,9 @@
 package ru.airlampa.tv;
 
 import android.app.Activity;
+import android.view.KeyEvent;
+import android.net.http.SslError;
+import android.webkit.SslErrorHandler;
 import android.app.AlertDialog;
 import android.content.Intent;
 import android.graphics.Color;
@@ -23,11 +26,13 @@ public class MainActivity extends Activity {
     private static final String HOST = "appassets.androidplatform.net";
     private static final String START = "https://" + HOST + "/assets/lampa/index.html";
     private WebView web;
+    private Diagnostics diagnostics;
     private View fullVideo;
     private WebChromeClient.CustomViewCallback fullCallback;
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
+        diagnostics = new Diagnostics(this);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY);
         web = new WebView(this);
@@ -42,7 +47,7 @@ public class MainActivity extends Activity {
         s.setAllowContentAccess(false);
         s.setMediaPlaybackRequiresUserGesture(false);
         s.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
-        s.setUserAgentString(s.getUserAgentString() + " Android TV AirLampa/0.1.2");
+        s.setUserAgentString(s.getUserAgentString() + " Android TV AirLampa/0.1.3");
         final WebViewAssetLoader loader = new WebViewAssetLoader.Builder()
             .addPathHandler("/assets/", new WebViewAssetLoader.AssetsPathHandler(this)).build();
         web.setWebViewClient(new WebViewClient() {
@@ -60,19 +65,23 @@ public class MainActivity extends Activity {
                 return true;
             }
             @Override public void onReceivedError(WebView v, WebResourceRequest r, WebResourceError e) {
-                Log.w("AirLampa", "Web request failed: " + e.getErrorCode());
+                diagnostics.webError(r.getUrl(), e.getErrorCode());
                 if (r.isForMainFrame()) new AlertDialog.Builder(MainActivity.this)
                     .setMessage("Не удалось открыть AirLampa. Код: " + e.getErrorCode())
                     .setPositiveButton("Повторить", (d,w) -> web.loadUrl(START))
                     .setNegativeButton("Выход", (d,w) -> finish()).show();
             }
+            @Override public void onReceivedSslError(WebView v, SslErrorHandler handler, SslError error) {
+                diagnostics.sslError(error.getPrimaryError());
+                handler.cancel();
+            }
             @Override public void onReceivedHttpError(WebView v, WebResourceRequest r, WebResourceResponse e) {
-                Log.w("AirLampa", "HTTP status " + e.getStatusCode());
+                diagnostics.httpError(r.getUrl(), e.getStatusCode());
             }
         });
         web.setWebChromeClient(new WebChromeClient() {
             @Override public boolean onConsoleMessage(ConsoleMessage m) {
-                if (m.messageLevel() == ConsoleMessage.MessageLevel.ERROR) Log.w("AirLampa", "Web script error");
+                diagnostics.console(m.message());
                 return true;
             }
             @Override public void onShowCustomView(View v, CustomViewCallback callback) {
@@ -84,6 +93,14 @@ public class MainActivity extends Activity {
         setContentView(web);
         web.requestFocus();
         web.loadUrl(START);
+    }
+
+    @Override public boolean onKeyDown(int keyCode, KeyEvent event) {
+        if (keyCode == KeyEvent.KEYCODE_MENU && event.getRepeatCount() == 0) {
+            diagnostics.show();
+            return true;
+        }
+        return super.onKeyDown(keyCode, event);
     }
 
     private void closeVideo() {
@@ -105,6 +122,7 @@ public class MainActivity extends Activity {
     @Override protected void onPause() { super.onPause(); if(web!=null) web.onPause(); }
     @Override protected void onResume() { super.onResume(); if(web!=null) web.onResume(); }
     @Override protected void onDestroy() {
+        if (diagnostics != null) diagnostics.close();
         if (web != null) { web.stopLoading(); web.destroy(); web=null; }
         super.onDestroy();
     }
