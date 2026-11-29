@@ -47,3 +47,17 @@ body.lampa-tv-design {
 body:not(.lampa-tv-design) .lampa-tv-nav {display:none;}
 body:not(.lampa-tv-design) .head__logo-icon span {display:none;}
 @media(max-width:900px){body.lampa-tv-design .lampa-tv-tab {font-size:1.1em;padding:.55em .4em;}body.lampa-tv-design .head__body {padding:.5em 1em;}}
+
+/* TV layout must not reserve a sidebar even with legacy light/menu-always settings. */
+body.lampa-tv-design {
+    .wrap__left {display:none !important;width:0 !important;margin:0 !important;padding:0 !important;}
+    .wrap__content {transform:none !important;width:100vw;}
+    .head__logo-icon {cursor:pointer;border-radius:.65em;padding:.12em .3em;}
+    .head__logo-icon.focus {box-shadow:inset 0 0 0 2px #72d5ff;background:#16395a;}
+    .head__body {gap:.3em;padding:.55em 1.4em;}
+    .lampa-tv-nav {gap:.18em;}
+    .lampa-tv-tab {padding:.6em .65em;font-size:1.18em;}
+    .head__title.lampa-tv-duplicate {display:none !important;}
+    .head__actions {flex-shrink:0;margin-left:auto;}
+    .head__action {margin-left:.35em;width:2.35em;height:2.35em;}
+}

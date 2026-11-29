@@ -149,7 +149,7 @@ final class Diagnostics {
         ScrollView scroll = new ScrollView(activity);
         scroll.setFocusable(true);
         scroll.addView(report, new ScrollView.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,ViewGroup.LayoutParams.WRAP_CONTENT));
-        dialog = new AlertDialog.Builder(activity).setTitle("Lampa 0.3.0 — Диагностика")
+        dialog = new AlertDialog.Builder(activity).setTitle("Lampa 0.3.1 — Диагностика")
             .setView(scroll).setPositiveButton("Закрыть",null)
             .setNeutralButton("Проверить сеть",null).setNegativeButton("Очистить",null).create();
         dialog.setOnDismissListener(d -> { report=null; dialog=null; });

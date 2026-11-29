@@ -1,4 +1,4 @@
-# Lampa Android — 0.3.0
+# Lampa Android — 0.3.1
 
 Experimental independent Android TV APK (ru.airlampa.tv). Modified GPL-2.0 Lampa web core packaged inside the APK. Newly implemented shell uses Android System WebView with standard editable fields. Browser mode does not implement AndroidJS native APIs; external players, native network requests, HTTP-only services and some plugins may be incompatible. No video sources are preinstalled. TLS validation remains enabled. Device testing pending. Release builds require the same permanent signing key across versions. Do not install the earlier debug-signed test APK if you want in-place upgrades.
 
@@ -48,3 +48,6 @@ Supersedes the local selection dialog from 0.2.4. Valid existing local TorrServe
 
 ### TV design (0.3.0)
 Visible Android app name is Lampa. Existing package, signing key, update asset filename, bridge identifiers and installed settings are retained. The new launcher icon and generated 320x180 banner use the approved lamp artwork. Native TV theme adds top-level navigation using existing menu handlers; the legacy sidebar remains reachable as a fallback for extensions and secondary sections. The compact home uses existing provider endpoints; optional plugin content rows and parental restrictions are preserved. Cards use landscape artwork where supported by data, a static navy theme, and a simple focus outline. Movie detail keeps original play/provider handling and adds shortcut buttons to existing torrent/trailer actions when available. No playback code changed. Actual remote navigation and rendering require a device test; not a pixel-perfect rendering of the concept.
+
+### TV cleanup (0.3.1)
+The TV sidebar is removed from layout regardless of old menu preferences. The existing menu opens as a modal from the logo or the left navigation edge; no secondary section is lost. History uses the original protected menu action and supports both local and cloud history. The header hides the repeated section title when a tab is selected, while retaining titles for other screens. Shots/Shorts standalone plugin URLs are excluded from startup, manual addition, and common script loaders; known local entries are removed, bundled Shots startup is disabled, and menu/content-row registration guards suppress Shots UI from alternate plugin loaders. Arbitrary third-party code embedding Shots under unrelated names is not guaranteed to be disabled. No playback changes. Device testing pending.
