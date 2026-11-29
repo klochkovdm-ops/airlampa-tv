@@ -48,13 +48,21 @@ public class MainActivity extends Activity {
         s.setAllowFileAccess(false);
         s.setAllowContentAccess(false);
         s.setMediaPlaybackRequiresUserGesture(false);
-        s.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
+        // Mixed-content requests may reach the local TorrServer only; external
+        // cleartext is denied both here and by Android's network security policy.
+        s.setMixedContentMode(WebSettings.MIXED_CONTENT_ALWAYS_ALLOW);
         s.setUserAgentString(s.getUserAgentString() + " Android TV AirLampa/" + updates.version());
         final WebViewAssetLoader loader = new WebViewAssetLoader.Builder()
             .addPathHandler("/assets/", new WebViewAssetLoader.AssetsPathHandler(this)).build();
         web.setWebViewClient(new WebViewClient() {
             @Override public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) {
-                WebResourceResponse response = loader.shouldInterceptRequest(r.getUrl());
+                Uri target = r.getUrl();
+                if ("http".equalsIgnoreCase(target.getScheme()) && !isLocalTorrServer(target)) {
+                    diagnostics.console("AIRLAMPA_HTTP_BLOCKED");
+                    return new WebResourceResponse("text/plain", "UTF-8", 403, "Forbidden",
+                        java.util.Collections.emptyMap(), new java.io.ByteArrayInputStream(new byte[0]));
+                }
+                WebResourceResponse response = loader.shouldInterceptRequest(target);
                 if (HOST.equals(r.getUrl().getHost()) && response == null) {
                     diagnostics.localMiss(r.getUrl());
                     return new WebResourceResponse("text/plain", "UTF-8", 404, "Not Found",
@@ -117,6 +125,11 @@ public class MainActivity extends Activity {
             return true;
         }
         return super.onKeyDown(keyCode, event);
+    }
+
+    private static boolean isLocalTorrServer(Uri u) {
+        return ("127.0.0.1".equals(u.getHost()) || "localhost".equalsIgnoreCase(u.getHost()))
+            && u.getPort() == 8090 && u.getUserInfo() == null;
     }
 
     private void openVlc(String raw) {

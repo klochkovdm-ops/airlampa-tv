@@ -81,6 +81,7 @@ final class Diagnostics {
     }
     void sslError(int code) { add("WEB TLS CERTIFICATE "+code); }
     void console(String msg) {
+        if ("AIRLAMPA_HTTP_BLOCKED".equals(msg)) { add("HTTP NONLOCAL BLOCKED"); return; }
         if ("AIRLAMPA_VLC_STARTED".equals(msg)) { add("VLC HANDOFF STARTED"); return; }
         if ("AIRLAMPA_DIAG_OPEN".equals(msg)) { activity.runOnUiThread(this::show); return; }
         if (msg == null) return;
@@ -107,7 +108,7 @@ final class Diagnostics {
         ScrollView scroll = new ScrollView(activity);
         scroll.setFocusable(true);
         scroll.addView(report, new ScrollView.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,ViewGroup.LayoutParams.WRAP_CONTENT));
-        dialog = new AlertDialog.Builder(activity).setTitle("AirLampa 0.1.6 — Диагностика")
+        dialog = new AlertDialog.Builder(activity).setTitle("AirLampa 0.1.7 — Диагностика")
             .setView(scroll).setPositiveButton("Закрыть",null)
             .setNeutralButton("Проверить сеть",null).setNegativeButton("Очистить",null).create();
         dialog.setOnDismissListener(d -> { report=null; dialog=null; });
@@ -142,6 +143,18 @@ final class Diagnostics {
         if(testing || closed) return;
         testing=true; refresh();
         worker.execute(() -> {
+            java.net.HttpURLConnection local=null;
+            try {
+                local=(java.net.HttpURLConnection)new URL("http://127.0.0.1:8090/echo").openConnection(java.net.Proxy.NO_PROXY);
+                local.setConnectTimeout(3000);
+                local.setReadTimeout(3000);
+                local.setInstanceFollowRedirects(false);
+                local.setUseCaches(false);
+                add("TORRSERVER LOCAL /echo HTTP "+local.getResponseCode());
+            } catch(SocketTimeoutException e) {add("TORRSERVER LOCAL TIMEOUT");}
+              catch(ConnectException e) {add("TORRSERVER LOCAL CONNECT");}
+              catch(Exception e) {add("TORRSERVER LOCAL ERROR");}
+            finally {if(local!=null)local.disconnect();}
             for(int i=0;i<HOSTS.length;i++) {
                 if(Thread.currentThread().isInterrupted()) break;
                 HttpsURLConnection c=null;
