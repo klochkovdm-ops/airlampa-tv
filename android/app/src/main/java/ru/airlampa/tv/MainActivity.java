@@ -30,6 +30,7 @@ public class MainActivity extends Activity {
     private NativeClient nativeClient;
     private UpdateManager updates;
     private View fullVideo;
+    private AlertDialog syncSettings;
     private WebChromeClient.CustomViewCallback fullCallback;
 
     @Override public void onCreate(Bundle state) {
@@ -102,6 +103,12 @@ public class MainActivity extends Activity {
                 if ("AIRLAMPA_UPDATE_OPEN".equals(m.message()) && m.sourceId()!=null
                     && m.sourceId().startsWith("https://" + HOST + "/assets/lampa/")) {
                     runOnUiThread(() -> updates.menu());
+                } else if ("AIRLAMPA_SYNC_OPEN".equals(m.message()) && m.sourceId()!=null
+                    && m.sourceId().startsWith("https://" + HOST + "/assets/lampa/")) {
+                    runOnUiThread(() -> {
+                        if(isFinishing() || (syncSettings!=null && syncSettings.isShowing()))return;
+                        syncSettings=SyncPlaybackActivity.settings(this,false,null);
+                    });
                 } else if ("AIRLAMPA_JS_BRIDGE_READY".equals(m.message()) && m.sourceId()!=null
                     && m.sourceId().startsWith("https://" + HOST + "/assets/lampa/")) {
                     diagnostics.jsReady();
@@ -177,7 +184,7 @@ public class MainActivity extends Activity {
             diagnostics.vlcEvent("LOCAL DIRECT");
             launchVlc(media);
         }else{
-            new AlertDialog.Builder(this).setTitle("Открыть в VLC?")
+            new AlertDialog.Builder(this).setTitle(SyncPlaybackActivity.enabled(this)?"Открыть во встроенном VLC?":"Открыть в VLC?")
                 .setMessage("Источник: "+media.getHost())
                 .setPositiveButton("Открыть",(d,w)->launchVlc(media))
                 .setNegativeButton("Отмена",null).show();
@@ -187,6 +194,16 @@ public class MainActivity extends Activity {
     private void launchVlc(Uri media){
         boolean local="http".equalsIgnoreCase(media.getScheme())&&isLocalTorrServer(media);
         Uri target=local?media.buildUpon().encodedAuthority("127.0.0.1:8090").build():media;
+        if(SyncPlaybackActivity.enabled(this)){
+            try {
+                startActivity(new Intent(this,SyncPlaybackActivity.class).setData(target));
+                diagnostics.vlcEvent("BUILT IN START");
+            } catch(RuntimeException e) {
+                diagnostics.vlcEvent("BUILT IN LAUNCH ERROR");
+                new AlertDialog.Builder(this).setMessage("Не удалось открыть встроенный VLC. Отключите его в настройках.").setPositiveButton("OK",null).show();
+            }
+            return;
+        }
         Intent intent = new Intent(Intent.ACTION_VIEW);
         intent.setDataAndType(target, "video/*");
         intent.setPackage("org.videolan.vlc");
@@ -237,6 +254,7 @@ public class MainActivity extends Activity {
         if(nativeClient!=null) nativeClient.activityResult(request,result,data);
     }
     @Override protected void onDestroy() {
+        if(syncSettings!=null)syncSettings.dismiss();
         if(nativeClient!=null) nativeClient.close();
         if (diagnostics != null) diagnostics.close();
         if (updates != null) { updates.close(); updates=null; }
