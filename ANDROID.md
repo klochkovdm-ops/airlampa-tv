@@ -1,4 +1,4 @@
-# Lampa Android — 0.3.2
+# Lampa Android — 0.3.3
 
 Experimental independent Android TV APK (ru.airlampa.tv). Modified GPL-2.0 Lampa web core packaged inside the APK. Newly implemented shell uses Android System WebView with standard editable fields. Browser mode does not implement AndroidJS native APIs; external players, native network requests, HTTP-only services and some plugins may be incompatible. No video sources are preinstalled. TLS validation remains enabled. Device testing pending. Release builds require the same permanent signing key across versions. Do not install the earlier debug-signed test APK if you want in-place upgrades.
 
@@ -25,7 +25,7 @@ Settings → Player → Player: select VLC (Android) for ordinary online video. 
 
 0.1.6: removed the browser-mode visibility restriction from the online player selector only.
 
-### Local TorrServer (0.1.7)
+### Local TorrServer (0.1.7; historical HTTP restriction superseded by 0.3.3)
 Android network security denies cleartext by default and allows only loopback hosts. WebView permits mixed content to support the local server, but its request interception rejects HTTP URLs except localhost or 127.0.0.1 on port 8090. CORS and certificate verification remain enabled. Settings → TorrServer → main URL: http://127.0.0.1:8090. A bare loopback address with port 8090 is normalized to HTTP. The diagnostics probe requests /echo directly, with no proxy and no redirects. VLC selection is available for torrents, defaulting to VLC for new settings; existing player preferences are kept. Server API and actual playback still require device testing. Android network security configuration applies on supported Android versions (API 24+); the app's request interception remains active.
 
 ### Android client mode (0.2.0)
@@ -54,3 +54,6 @@ The TV sidebar is removed from layout regardless of old menu preferences. The ex
 
 ### Startup branding (0.3.2)
 Replaces the old upstream welcome.jpg startup background with the same locally packaged lamp image used in the current header and launcher, with Lampa text on a dark navy background. The static splash is present in the initial HTML, before the app initializes. Existing loading progress, startup sequence, package, and VLC are unchanged. The native WebView initial background matches the splash. Device rendering not yet verified.
+
+### HTTP compatibility (0.3.3)
+Android allows cleartext HTTP; WebView no longer rejects non-loopback HTTP requests. Mixed-content mode is retained. Explicit HTTP URLs are preserved by the native app's URL helpers; the default protocol remains HTTPS. External top-level HTTP(S) links are handed to the browser, not loaded into the privileged page. TLS verification, CORS, signed updates, VLC and native TorrServer endpoint restrictions are unchanged. HTTP exposes traffic to interception and modification, including executable scripts. Use trusted HTTPS sources for credentials and plugins. Server restrictions and browser policies still apply. Device testing pending.

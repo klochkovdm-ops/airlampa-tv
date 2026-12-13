@@ -49,8 +49,7 @@ public class MainActivity extends Activity {
         s.setAllowFileAccess(false);
         s.setAllowContentAccess(false);
         s.setMediaPlaybackRequiresUserGesture(false);
-        // Mixed-content requests may reach the local TorrServer only; external
-        // cleartext is denied both here and by Android's network security policy.
+        // HTTP endpoints are permitted. TLS verification and WebView CORS remain enabled.
         s.setMixedContentMode(WebSettings.MIXED_CONTENT_ALWAYS_ALLOW);
         s.setUserAgentString(s.getUserAgentString() + " Android TV AirLampa/" + updates.version());
         final WebViewAssetLoader loader = new WebViewAssetLoader.Builder()
@@ -60,11 +59,6 @@ public class MainActivity extends Activity {
         web.setWebViewClient(new WebViewClient() {
             @Override public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) {
                 Uri target = r.getUrl();
-                if ("http".equalsIgnoreCase(target.getScheme()) && !isLocalTorrServer(target)) {
-                    diagnostics.console("AIRLAMPA_HTTP_BLOCKED");
-                    return new WebResourceResponse("text/plain", "UTF-8", 403, "Forbidden",
-                        java.util.Collections.emptyMap(), new java.io.ByteArrayInputStream(new byte[0]));
-                }
                 WebResourceResponse response = loader.shouldInterceptRequest(target);
                 if (HOST.equals(r.getUrl().getHost()) && response == null) {
                     diagnostics.localMiss(r.getUrl());
@@ -81,7 +75,8 @@ public class MainActivity extends Activity {
                     return true;
                 }
                 if ("https".equals(u.getScheme()) && HOST.equals(u.getHost())) return false;
-                if ("https".equals(u.getScheme())) {
+                if (("https".equalsIgnoreCase(u.getScheme()) || "http".equalsIgnoreCase(u.getScheme()))
+                        && u.getHost() != null && u.getUserInfo() == null) {
                     try { startActivity(new Intent(Intent.ACTION_VIEW, u)); }
                     catch (Exception e) { Log.w("AirLampa", "No external browser"); }
                 }

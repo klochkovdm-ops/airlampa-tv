@@ -6,7 +6,7 @@
     <uses-feature android:name="android.hardware.touchscreen" android:required="false"/>
     <application android:label="Lampa" android:icon="@drawable/lampa_icon" android:banner="@drawable/lampa_banner"
         android:theme="@android:style/Theme.Material.NoActionBar" android:allowBackup="false"
-        android:usesCleartextTraffic="false" android:networkSecurityConfig="@xml/network_security_config" android:supportsRtl="true">
+        android:usesCleartextTraffic="true" android:networkSecurityConfig="@xml/network_security_config" android:supportsRtl="true">
         <provider android:name="androidx.core.content.FileProvider"
             android:authorities="ru.airlampa.tv.updates" android:exported="false"
             android:grantUriPermissions="true">

@@ -29,6 +29,8 @@ jobs:
           python3 patch_tv_design.py lampa-source
           python3 patch_tv_cleanup.py lampa-source
           python3 patch_startup_brand.py lampa-source
+          python3 patch_http_compat.py lampa-source
+          node test_http_compat.cjs lampa-source
           node test_startup_brand.cjs lampa-source
           node test_tv_cleanup.cjs lampa-source
           node test_tv_design.cjs lampa-source
@@ -59,12 +61,12 @@ jobs:
           tar --exclude=.git --exclude=node_modules --exclude=build --exclude=dest -czf dist/airlampa-source.tar.gz -C lampa-source .
       - uses: actions/upload-artifact@v4
         with:
-          name: airlampa-web-0.3.2
+          name: airlampa-web-0.3.3
           path: lampa-source/build/github/lampa/
           if-no-files-found: error
       - uses: actions/upload-artifact@v4
         with:
-          name: airlampa-source-0.3.2
+          name: airlampa-source-0.3.3
           path: dist/airlampa-source.tar.gz
           if-no-files-found: error
 
@@ -85,11 +87,11 @@ jobs:
           gradle-version: '8.9'
       - uses: actions/download-artifact@v4
         with:
-          name: airlampa-web-0.3.2
+          name: airlampa-web-0.3.3
           path: android/app/src/main/assets/lampa
       - uses: actions/download-artifact@v4
         with:
-          name: airlampa-source-0.3.2
+          name: airlampa-source-0.3.3
           path: dist
       - uses: android-actions/setup-android@v3
         with:
@@ -129,7 +131,7 @@ jobs:
           sha256sum dist/AirLampa.apk > dist/AirLampa.apk.sha256
       - uses: actions/upload-artifact@v4
         with:
-          name: airlampa-apk-0.3.2
+          name: airlampa-apk-0.3.3
           path: dist/AirLampa.apk
       - name: Remove temporary signing key
         if: always()
@@ -138,4 +140,4 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create v0.3.2 dist/AirLampa.apk dist/AirLampa.apk.sha256 dist/airlampa-source.tar.gz --target "$GITHUB_SHA" --title "Lampa 0.3.2" --notes "Replace legacy startup logo with the Lampa brand, retain startup progress and existing playback. Device testing pending. Signed with permanent AirLampa release key." --latest
+          gh release create v0.3.3 dist/AirLampa.apk dist/AirLampa.apk.sha256 dist/airlampa-source.tar.gz --target "$GITHUB_SHA" --title "Lampa 0.3.3" --notes "Allow HTTP endpoints in WebView; HTTPS certificate checks, CORS, native bridge restrictions and signed updates retained. HTTP traffic is not encrypted. Device testing pending. Signed with permanent AirLampa release key." --latest
