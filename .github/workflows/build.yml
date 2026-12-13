@@ -30,6 +30,8 @@ jobs:
           python3 patch_tv_cleanup.py lampa-source
           python3 patch_startup_brand.py lampa-source
           python3 patch_http_compat.py lampa-source
+          python3 patch_av_sync.py lampa-source
+          node test_av_sync.cjs lampa-source
           node test_http_compat.cjs lampa-source
           node test_startup_brand.cjs lampa-source
           node test_tv_cleanup.cjs lampa-source
@@ -61,12 +63,12 @@ jobs:
           tar --exclude=.git --exclude=node_modules --exclude=build --exclude=dest -czf dist/airlampa-source.tar.gz -C lampa-source .
       - uses: actions/upload-artifact@v4
         with:
-          name: airlampa-web-0.3.3
+          name: airlampa-web-0.3.4
           path: lampa-source/build/github/lampa/
           if-no-files-found: error
       - uses: actions/upload-artifact@v4
         with:
-          name: airlampa-source-0.3.3
+          name: airlampa-source-0.3.4
           path: dist/airlampa-source.tar.gz
           if-no-files-found: error
 
@@ -87,11 +89,11 @@ jobs:
           gradle-version: '8.9'
       - uses: actions/download-artifact@v4
         with:
-          name: airlampa-web-0.3.3
+          name: airlampa-web-0.3.4
           path: android/app/src/main/assets/lampa
       - uses: actions/download-artifact@v4
         with:
-          name: airlampa-source-0.3.3
+          name: airlampa-source-0.3.4
           path: dist
       - uses: android-actions/setup-android@v3
         with:
@@ -128,10 +130,10 @@ jobs:
           unzip -Z1 dist/AirLampa.apk > dist/apk-contents.txt
           grep -Fx 'assets/lampa/index.html' dist/apk-contents.txt
           grep -Fx 'assets/lampa/app.min.js' dist/apk-contents.txt
-          sha256sum dist/AirLampa.apk > dist/AirLampa.apk.sha256
+          grep -E '^lib/[^/]+/libvlc\.so
       - uses: actions/upload-artifact@v4
         with:
-          name: airlampa-apk-0.3.3
+          name: airlampa-apk-0.3.4
           path: dist/AirLampa.apk
       - name: Remove temporary signing key
         if: always()
@@ -140,4 +142,18 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create v0.3.3 dist/AirLampa.apk dist/AirLampa.apk.sha256 dist/airlampa-source.tar.gz --target "$GITHUB_SHA" --title "Lampa 0.3.3" --notes "Allow HTTP endpoints in WebView; HTTPS certificate checks, CORS, native bridge restrictions and signed updates retained. HTTP traffic is not encrypted. Device testing pending. Signed with permanent AirLampa release key." --latest
+          gh release create v0.3.4 dist/AirLampa.apk dist/AirLampa.apk.sha256 dist/airlampa-source.tar.gz --target "$GITHUB_SHA" --title "Lampa 0.3.4" --notes "Experimental opt-in built-in LibVLC with AV sync profiles, 0-5000 ms adjustment and remote controls. External VLC remains available. Actual compensation requires device testing. Signed with permanent AirLampa release key." --latest
+ dist/apk-contents.txt
+          sha256sum dist/AirLampa.apk > dist/AirLampa.apk.sha256
+      - uses: actions/upload-artifact@v4
+        with:
+          name: airlampa-apk-0.3.4
+          path: dist/AirLampa.apk
+      - name: Remove temporary signing key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/airlampa.p12"
+      - name: Publish public signed release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create v0.3.4 dist/AirLampa.apk dist/AirLampa.apk.sha256 dist/airlampa-source.tar.gz --target "$GITHUB_SHA" --title "Lampa 0.3.4" --notes "Allow HTTP endpoints in WebView; HTTPS certificate checks, CORS, native bridge restrictions and signed updates retained. HTTP traffic is not encrypted. Device testing pending. Signed with permanent AirLampa release key." --latest
