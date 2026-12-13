@@ -1,4 +1,4 @@
-# Lampa Android — 0.3.3
+# Lampa Android — 0.3.4
 
 Experimental independent Android TV APK (ru.airlampa.tv). Modified GPL-2.0 Lampa web core packaged inside the APK. Newly implemented shell uses Android System WebView with standard editable fields. Browser mode does not implement AndroidJS native APIs; external players, native network requests, HTTP-only services and some plugins may be incompatible. No video sources are preinstalled. TLS validation remains enabled. Device testing pending. Release builds require the same permanent signing key across versions. Do not install the earlier debug-signed test APK if you want in-place upgrades.
 
@@ -57,3 +57,7 @@ Replaces the old upstream welcome.jpg startup background with the same locally p
 
 ### HTTP compatibility (0.3.3)
 Android allows cleartext HTTP; WebView no longer rejects non-loopback HTTP requests. Mixed-content mode is retained. Explicit HTTP URLs are preserved by the native app's URL helpers; the default protocol remains HTTPS. External top-level HTTP(S) links are handed to the browser, not loaded into the privileged page. TLS verification, CORS, signed updates, VLC and native TorrServer endpoint restrictions are unchanged. HTTP exposes traffic to interception and modification, including executable scripts. Use trusted HTTPS sources for credentials and plugins. Server restrictions and browser policies still apply. Device testing pending.
+
+### Experimental native AV synchronization (0.3.4)
+Settings → Player → Синхронизация звука и видео. Enable the built-in VLC and select VLC (Android) for online video and/or torrents. External VLC remains the default until opted in. Choosing Bluetooth or AirPlay in the dialog enables built-in VLC; the checkbox can override this. Manual profiles are stored independently (TV 0 ms, Bluetooth 0 ms, AirPlay 2000 ms). Range 0–5000 ms, increments 50 and 250 ms, reset to zero. While using the built-in player, MENU or the on-screen synchronization button opens live controls. Positive displayed video delay is implemented as a negative LibVLC audio delay in microseconds. The audio route itself is not changed, and actual synchronization depends on the external transport, codecs, and the device; very large offsets may not be fully compensated. Hardware decoding is requested, not guaranteed. Sources that require cookies or extra headers may fail; the existing WebView and external VLC choices remain available. No playback progress integration with the Lampa catalog is added. Device testing pending.
+LibVLC Android 3.6.5 is distributed under its applicable LGPL/GPL notices; upstream source and license information: https://code.videolan.org/videolan/libvlcjni and https://www.videolan.org/vlc/download-sources.html.
