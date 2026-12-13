@@ -130,20 +130,7 @@ jobs:
           unzip -Z1 dist/AirLampa.apk > dist/apk-contents.txt
           grep -Fx 'assets/lampa/index.html' dist/apk-contents.txt
           grep -Fx 'assets/lampa/app.min.js' dist/apk-contents.txt
-          grep -E '^lib/[^/]+/libvlc\.so
-      - uses: actions/upload-artifact@v4
-        with:
-          name: airlampa-apk-0.3.4
-          path: dist/AirLampa.apk
-      - name: Remove temporary signing key
-        if: always()
-        run: rm -f "$RUNNER_TEMP/airlampa.p12"
-      - name: Publish public signed release
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          gh release create v0.3.4 dist/AirLampa.apk dist/AirLampa.apk.sha256 dist/airlampa-source.tar.gz --target "$GITHUB_SHA" --title "Lampa 0.3.4" --notes "Experimental opt-in built-in LibVLC with AV sync profiles, 0-5000 ms adjustment and remote controls. External VLC remains available. Actual compensation requires device testing. Signed with permanent AirLampa release key." --latest
- dist/apk-contents.txt
+          grep -E '^lib/[^/]+/libvlc\.so$' dist/apk-contents.txt
           sha256sum dist/AirLampa.apk > dist/AirLampa.apk.sha256
       - uses: actions/upload-artifact@v4
         with:
@@ -156,4 +143,4 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create v0.3.4 dist/AirLampa.apk dist/AirLampa.apk.sha256 dist/airlampa-source.tar.gz --target "$GITHUB_SHA" --title "Lampa 0.3.4" --notes "Allow HTTP endpoints in WebView; HTTPS certificate checks, CORS, native bridge restrictions and signed updates retained. HTTP traffic is not encrypted. Device testing pending. Signed with permanent AirLampa release key." --latest
+          gh release create v0.3.4 dist/AirLampa.apk dist/AirLampa.apk.sha256 dist/airlampa-source.tar.gz --target "$GITHUB_SHA" --title "Lampa 0.3.4" --notes "Experimental opt-in built-in LibVLC with AV sync profiles, 0-5000 ms adjustment and remote controls. External VLC remains available. Actual compensation requires device testing. Signed with permanent AirLampa release key." --latest
