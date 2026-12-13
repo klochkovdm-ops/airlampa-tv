@@ -107,7 +107,7 @@ public class MainActivity extends Activity {
                     && m.sourceId().startsWith("https://" + HOST + "/assets/lampa/")) {
                     runOnUiThread(() -> {
                         if(isFinishing() || (syncSettings!=null && syncSettings.isShowing()))return;
-                        syncSettings=SyncPlaybackActivity.settings(this,false,null);
+                        syncSettings=SyncPlaybackActivity.settings(MainActivity.this,false,null);
                     });
                 } else if ("AIRLAMPA_JS_BRIDGE_READY".equals(m.message()) && m.sourceId()!=null
                     && m.sourceId().startsWith("https://" + HOST + "/assets/lampa/")) {
